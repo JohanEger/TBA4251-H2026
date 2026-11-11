@@ -1,13 +1,14 @@
 # Facade material classification — Trondheim
 
-Predicting exterior wall (and optionally roof) material for buildings in Trondheim
+![Tests](https://github.com/<user>/<repo>/actions/workflows/tests.yml/badge.svg)
+
+Predicting exterior wall material for buildings in Trondheim
 from street-level imagery, using SEFRAK facade cladding (`fasade`, rubrikk 20) as labels.
-Methodologically follows Sun et al. (2025) with Wang (2026) as a reference for
-domain adaptation.
+Methodologically follows Sun et al. (2025).
 
 ## Setup
 
-Requires Python 3.13 or newer.
+Requires Python 3.10 or newer.
 
 ```bash
 python -m venv .venv
@@ -19,22 +20,25 @@ cp .env.example .env            # add your API tokens, never commit .env
 
 ## Data
 
-| Source | How to get it | Where it goes |
-|---|---|---|
-| SEFRAK buildings | Fetched by `scripts/00_fetch_sefrak.py` from Riksantikvaren's OGC API (https://api.ra.no/KulturminnerSEFRAKbygninger) | `data/raw/sefrak.geojson` |
-| Street-level images | Fetched by script (Mapillary API) | `data/raw/images/` (git-ignored) |
+| Source | How to get it | Licence | Where it goes |
+|---|---|---|---|
+| SEFRAK buildings | Riksantikvaren's OGC API (https://api.ra.no/KulturminnerSEFRAKbygninger) | NLOD | `data/raw/sefrak.geojson` |
+| Street-level images | Mapillary API | CC-BY-SA 4.0 | `data/raw/images/` |
 
-The study area is a polygon in `config/aoi_trondheim.geojson`; the API bbox is derived from it and results are clipped to it. Paths, the field name for facade codes and the class mapping
-are all set in `config/config.yaml`.
+The study area is a polygon in `config/aoi_trondheim.geojson`. Paths, field names
+and the class mapping are set in `config/config.yaml`.
 
 ## Running
 
+Pipeline scripts are added here as they are implemented.
+
+## Testing
+
 ```bash
-python scripts/00_fetch_sefrak.py       # download SEFRAK inside the AOI
-python scripts/01_sefrak_summary.py     # class distribution, missing values, map
-python scripts/02_image_coverage.py     # how many buildings have Mapillary images nearby
-pytest                                  # unit tests
+pytest
 ```
+
+Tests run automatically on GitHub Actions for every pull request and every push to `main`, on Python 3.12 and 3.13. Tests use no network access and no API tokens, and do not depend on files in `data/`.
 
 ## Repository layout
 
