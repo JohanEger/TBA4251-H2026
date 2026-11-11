@@ -14,7 +14,7 @@ from typing import Any
 import yaml
 from dotenv import load_dotenv
 
-PROJECT_ROOT = Path(__file__).parent.parent.resolve()
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "config.yaml"
 
 @dataclass(frozen=True)
@@ -24,9 +24,9 @@ class Config:
     def path(self, key: str) -> Path:
         """Absolute path for an entry in the config file."""
         try: 
-            return PROJECT_ROOT / self.raw[key]
+            return PROJECT_ROOT / self.raw["paths"][key]
         except KeyError:
-            raise KeyError(f"Key '{key}' not found in config file.") from None
+            raise KeyError(f"No path named '{key}' under 'paths:' in config.yaml") from None
 
     def __get_item__(self, key: str) -> Any:
         """Get a value from the config file."""
