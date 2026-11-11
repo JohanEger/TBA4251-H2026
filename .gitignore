@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# Data and outputs (keep folder structure only)
+data/**
+!data/**/
+!data/**/.gitkeep
+outputs/**
+!outputs/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Model weights
+*.pt
+*.pth
+*.ckpt
