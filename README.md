@@ -7,11 +7,14 @@ domain adaptation.
 
 ## Setup
 
+Requires Python 3.13 or newer.
+
 ```bash
-conda env create -f environment.yml
-conda activate facade
-pip install -e .
-cp .env.example .env        # add your API tokens here, never commit .env
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+# source .venv/bin/activate     # macOS/Linux
+pip install -e ".[dev]"
+cp .env.example .env            # add your API tokens, never commit .env
 ```
 
 ## Data

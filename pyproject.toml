@@ -6,7 +6,19 @@ build-backend = "setuptools.build_meta"
 name = "facade"
 version = "0.1.0"
 description = "Facade material classification for Trondheim from street-level imagery"
-requires-python = ">=3.10"
+requires-python = ">=3.13"
+dependencies = [
+    "geopandas>=1.0",
+    "matplotlib",
+    "python-dotenv",
+    "pyyaml",
+    "requests",
+    "scikit-learn>=1.3",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
