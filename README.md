@@ -1,6 +1,6 @@
 # Facade material classification — Trondheim
 
-![Tests](https://github.com/<user>/<repo>/actions/workflows/tests.yml/badge.svg)
+![Tests](https://github.com/JohanEger/TBA4251-H2026/actions/workflows/tests.yml/badge.svg)
 
 Predicting exterior wall material for buildings in Trondheim
 from street-level imagery, using SEFRAK facade cladding (`fasade`, rubrikk 20) as labels.
