@@ -1,0 +1,39 @@
+paths:
+  # Study area polygon (AOI). API bbox and all clippings are derived from this polygon.
+  aoi: "config/aoi_trondheim.geojson"
+  sefrak: "data/raw/sefrak.geojson"
+  images: "data/raw/images"
+  interim: "data/interim"
+  processed: "data/processed"
+  outputs: "outputs"
+
+#Projected coordinate reference system (CRS) for distances and grid cells. (ETRS89 / UTM zone 32N)
+crs_metric: "EPSG:25832"
+
+sefrak_api:
+  # Base URL for the SEFRAK API
+  base_url: "https://api.sefrak.no/v1/"
+  collection: null    # null = pick automatically based on bbox, otherwise specify collection name
+  page_size: 1000
+
+sefrak:
+  # Property names in the SEFRAK data. Based on the SEFRAK Product Specification (https://register.geonorge.no/register/versjoner/produktspesifikasjoner/riksantikvaren/kulturminner-sefrak)
+  facade_field: "fasade"
+  wall_field: "yttervegg"
+  building_id_field: "bygningsnummer"
+
+# SEFRAK facade codes collapsed to their two-digit parent group
+  classes:
+    "10": other
+    # TODO (ISSUE #5): Add all facade codes and their parent groups here.
+
+split:
+  method: spatial   # spatil | random
+  cell_size: 500 
+  n_folds: 5
+  test_fraction: 0.2
+  seed: 42
+
+mapillary:
+  search_radius: 30
+  max_images_per_building: 5
