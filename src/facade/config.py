@@ -1,6 +1,6 @@
 """Load configuration and secrets.
 
-Configuration is lives in config/config.yaml and secrets in .env file (git-ignored). 
+Configuration lives in config/config.yaml and secrets in .env file (git-ignored). 
 Paths from config is relative to the project root, so scripts work regardless of where they're executed.
 """
 
@@ -28,15 +28,16 @@ class Config:
         except KeyError:
             raise KeyError(f"No path named '{key}' under 'paths:' in config.yaml") from None
 
-    def __get_item__(self, key: str) -> Any:
+    def __getitem__(self, key: str) -> Any:
         """Get a value from the config file."""
         try:
             return self.raw[key]
         except KeyError:
             raise KeyError(f"Key '{key}' not found in config file.") from None
 
-def load_config(config_path: Path = DEFAULT_CONFIG) -> Config:
+def load_config(config_path: Path | str = DEFAULT_CONFIG) -> Config:
     """Load configuration from a YAML file."""
+    config_path = Path(config_path)
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
     with open(config_path, encoding="utf-8") as f:

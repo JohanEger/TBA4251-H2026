@@ -30,7 +30,10 @@ and the class mapping are set in `config/config.yaml`.
 
 ## Running
 
-Pipeline scripts are added here as they are implemented.
+```bash
+python scripts/00_fetch_sefrak.py           # download SEFRAK buildings inside the AOI
+python scripts/00_fetch_sefrak.py --list    # list collections offered by the API
+```
 
 ## Testing
 
