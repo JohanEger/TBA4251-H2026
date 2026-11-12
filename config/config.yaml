@@ -12,8 +12,8 @@ crs_metric: "EPSG:25832"
 
 sefrak_api:
   # Base URL for the SEFRAK API
-  base_url: "https://api.sefrak.no/v1/"
-  collection: null    # null = pick automatically based on bbox, otherwise specify collection name
+  base_url: "https://api.ra.no/KulturminnerSEFRAKbygninger"
+  collection: sefrakbygninger    # null = pick automatically based on bbox, otherwise specify collection name
   page_size: 1000
 
 sefrak:
