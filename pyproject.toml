@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "ipykernel", "matplotlib"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
