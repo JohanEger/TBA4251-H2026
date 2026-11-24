@@ -21,6 +21,8 @@ sefrak:
   facade_field: "fasade"
   wall_field: "yttervegg"
   building_id_field: "bygningsnummer"
+  status_field: "sefrakStatus"
+  removed_status: 0   # ruin or removed object (spec 5.1.31)
 
 # SEFRAK facade codes collapsed to their two-digit parent group
   classes:

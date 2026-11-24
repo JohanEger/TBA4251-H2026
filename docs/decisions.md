@@ -53,3 +53,35 @@ and the reason for the choice. Newest last.
 - **Date:** 2026-11-12
 - **Decision:** Files and API calls use WGS84. Distances, bearings and grid cells are computed in ETRS89 / UTM 32N.
 - **Reason:** APIs and the GeoJSON standard use WGS84, but distances and angles in degrees are distorted at Trondheim's latitude.
+
+## D8 Code 50 mapped to render
+
+- **Date:** 2026-11-12
+- **Related:** #6
+- **Decision:** `fasade` 50 (unspecified cement-based cladding) is treated as render.
+- **Alternatives:** Exclude code 50 as ambiguous.
+- **Reason:** 98% of buildings with code 50 have solid masonry walls (`yttervegg` 20). Among the specified codes in group 50, render (51) has 133 buildings against 3 for concrete or eternit (52, 53). Keeps 115 buildings.
+
+## D9 Code 40 mapped to exposed masonry
+
+- **Date:** 2026-11-12
+- **Related:** #6
+- **Decision:** `fasade` 40 (unspecified stone cladding) is treated as exposed masonry.
+- **Alternatives:** Exclude code 40 as ambiguous.
+- **Reason:** 25 of 26 buildings with code 40 have solid masonry walls. Brick and natural stone cannot be told apart in the labels, so they are combined in one class. Keeps 26 buildings.
+
+## D10 Uncladded buildings resolved by wall construction
+
+- **Date:** 2026-11-12
+- **Related:** #6
+- **Decision:** For `fasade` 10 (no cladding), the class is taken from `yttervegg`. Log construction (15) becomes timber, solid masonry (20–22) becomes exposed masonry, and other wall types are excluded.
+- **Alternatives:** Exclude all uncladded buildings.
+- **Reason:** Without cladding the wall construction itself is visible. Keeps about 110 buildings.
+
+## D11 One record per building number
+
+- **Date:** 2026-11-12
+- **Related:** #6, M2
+- **Decision:** SEFRAK records sharing a building number are merged to one building. Records without a facade code are ignored. If the remaining records map to the same class the building is kept, and if they conflict it is excluded.
+- **Alternatives:** Keep all records; exclude every shared building.
+- **Reason:** 8 pairs of records share building number and position, so they would match the same street-level images and give one image two labels. Six pairs agree, one pair has a missing label on one record (kept as render), and one pair conflicts (building 15406313, excluded).
