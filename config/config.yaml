@@ -24,10 +24,17 @@ sefrak:
   status_field: "sefrakStatus"
   removed_status: 0   # ruin or removed object (spec 5.1.31)
 
-# SEFRAK facade codes collapsed to their two-digit parent group
-  classes:
-    "10": other
-    # TODO (ISSUE #5): Add all facade codes and their parent groups here.
+# Class mapping (decisions D8–D10 in docs/decisions.md).
+# Codes not listed under any class are excluded.
+labels:
+  fasade:
+    timber: [30, 31, 32, 33, 34, 35, 36, 37, 38, 39]
+    render: [50, 51, 54, 59]                 # 50 unspecified, treated as render (D8)
+    masonry: [40, 41, 42, 43, 44, 45, 49]    # 40 unspecified, treated as masonry (D9)
+  uncladded_code: 10                         # "Ingen kledning", class taken from yttervegg (D10)
+  uncladded_by_wall:
+    timber: [15]                             # Lafteverk
+    masonry: [20, 21, 22]                    # solid masonry, natural stone, brick
 
 split:
   method: spatial   # spatil | random
