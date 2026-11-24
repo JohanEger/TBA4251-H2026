@@ -31,6 +31,23 @@ FASADE_NAMES: dict[int, str] = {
     79: "Annen foliekledning", 90: "Annen type fasadekledning",
 }
 
+# SEFRAK wall construction codes (rubrikk 19), product specification v3 section 5.1.39
+YTTERVEGG_NAMES: dict[int, str] = {
+    10: "Trekonstruksjon", 11: "Gammekonstruksjon", 12: "Grind- eller stavkonstruksjon",
+    13: "Reisverk", 14: "Sleppekonstruksjon", 15: "Lafteverk", 16: "Skjelterverk",
+    17: "Bindingsverk", 19: "Annen ytterveggskonstruksjon i tre",
+    20: "Murkonstruksjon (massiv)", 21: "Mur av naturstein, fuget eller tørr",
+    22: "Mur av teglstein", 23: "Mur av slaggstein, betongstein (sementstein)",
+    29: "Annen type massiv steinmur",
+    30: "Støpt konstruksjon (massiv)", 31: "Stampejordkonstruksjon",
+    32: "Betongkonstruksjon", 33: "Konstruksjon av plast", 39: "Annen type støpt mur",
+    40: "Metallkonstruksjon (rammeverk)", 41: "Støpejernkonstruksjon",
+    42: "Stålkonstruksjon", 43: "Aluminiumkonstruksjon",
+    49: "Annen type veggkonstruksjon i metall",
+    50: "Blandingskonstruksjon", 51: "Utmurt bindingsverk", 52: "Kubbekonstruksjon",
+    53: "Betong rammeverk og utmuring", 59: "Annen blandingskonstruksjon",
+    90: "Annen type ytterveggkonstruksjon",
+}
 
 def load_sefrak(path: Path | str) -> gpd.GeoDataFrame:
     """Read SEFRAK data in WGS84."""
