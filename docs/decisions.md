@@ -85,3 +85,11 @@ and the reason for the choice. Newest last.
 - **Decision:** SEFRAK records sharing a building number are merged to one building. Records without a facade code are ignored. If the remaining records map to the same class the building is kept, and if they conflict it is excluded.
 - **Alternatives:** Keep all records; exclude every shared building.
 - **Reason:** 8 pairs of records share building number and position, so they would match the same street-level images and give one image two labels. Six pairs agree, one pair has a missing label on one record (kept as render), and one pair conflicts (building 15406313, excluded).
+
+## D12 Exclude spherical images
+
+- **Date:** 2026-11-26
+- **Related:** M2 exploration
+- **Decision:** Only perspective and fisheye images are used. Spherical (360°) images are excluded.
+- **Alternatives:** Reproject panoramas to a perspective view towards the facade.
+- **Reason:** Spherical images make up about 3% of images near the sampled buildings. Reprojecting them adds complexity for little gain.
