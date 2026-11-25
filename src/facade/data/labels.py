@@ -57,32 +57,32 @@ class LabelMapper:
             return self.wall_lookup.get(w) if w is not None else None
         return self.facade_lookup.get(f)
 
-    def add_labels(gdf: gpd.GeoDataFrame, labels_cfg: Mapping[str, Any],
-               facade_field: str, wall_field: str) -> gpd.GeoDataFrame:
-        """Add parsed `facade_code`, `wall_code` and `label` columns (missing label = excluded)."""
-        
-        mapper = LabelMapper(labels_cfg)
-        out = gdf.copy()
-        out["facade_code"] = out[facade_field].map(parse_code).astype("Int64")
-        out["wall_code"] = out[wall_field].map(parse_code).astype("Int64")
-        out["label"] = [mapper.assign(f, w) for f, w in zip(out[facade_field], out[wall_field])]
-        return out
+def add_labels(gdf: gpd.GeoDataFrame, labels_cfg: Mapping[str, Any],
+            facade_field: str, wall_field: str) -> gpd.GeoDataFrame:
+    """Add parsed `facade_code`, `wall_code` and `label` columns (missing label = excluded)."""
+    
+    mapper = LabelMapper(labels_cfg)
+    out = gdf.copy()
+    out["facade_code"] = out[facade_field].map(parse_code).astype("Int64")
+    out["wall_code"] = out[wall_field].map(parse_code).astype("Int64")
+    out["label"] = [mapper.assign(f, w) for f, w in zip(out[facade_field], out[wall_field])]
+    return out
 
-    def one_record_per_building(gdf: gpd.GeoDataFrame, id_field: str) -> gpd.GeoDataFrame:
-        """Merge records sharing a building number (decision D11).
+def one_record_per_building(gdf: gpd.GeoDataFrame, id_field: str) -> gpd.GeoDataFrame:
+    """Merge records sharing a building number (decision D11).
 
-        Records without a facade code are ignored. If the remaining records all have the
-        same (non-excluded) label, one is kept; otherwise the building is excluded.
-        """
-        with_code = gdf[gdf["facade_code"].notna()]
-        grouped = with_code.groupby(id_field)["label"]
-        all_labelled = grouped.agg(lambda s: s.notna().all())
-        n_labels = grouped.nunique()
-        consistent = all_labelled[all_labelled & (n_labels == 1)].index
-        kept = with_code[with_code[id_field].isin(consistent)]
-        return kept.drop_duplicates(subset=id_field, keep="first").reset_index(drop=True)
+    Records without a facade code are ignored. If the remaining records all have the
+    same (non-excluded) label, one is kept; otherwise the building is excluded.
+    """
+    with_code = gdf[gdf["facade_code"].notna()]
+    grouped = with_code.groupby(id_field)["label"]
+    all_labelled = grouped.agg(lambda s: s.notna().all())
+    n_labels = grouped.nunique()
+    consistent = all_labelled[all_labelled & (n_labels == 1)].index
+    kept = with_code[with_code[id_field].isin(consistent)]
+    return kept.drop_duplicates(subset=id_field, keep="first").reset_index(drop=True)
 
-    def class_summary(gdf: gpd.GeoDataFrame) -> pd.DataFrame:
-        """Count and share per label, excluded records shown as '(excluded)'."""
-        counts = gdf["label"].fillna("(excluded)").value_counts()
-        return pd.DataFrame({"n": counts, "share": (counts / counts.sum()).round(3)})
+def class_summary(gdf: gpd.GeoDataFrame) -> pd.DataFrame:
+    """Count and share per label, excluded records shown as '(excluded)'."""
+    counts = gdf["label"].fillna("(excluded)").value_counts()
+    return pd.DataFrame({"n": counts, "share": (counts / counts.sum()).round(3)})
