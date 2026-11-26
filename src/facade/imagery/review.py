@@ -21,7 +21,8 @@ def parse_rejects(text: str, n: int) -> set[int] | str:
     """Numbers (1..n) of rejected images from input like '3 7, 12'.
 
     Returns 'quit' for q, 'undo' for u, all numbers for 'all', and an empty set for
-    empty input. Raises ValueError on numbers outside 1..n or other text.
+    '0' or 'ok' (all images show a facade). Empty input raises ValueError, since
+    pressing Escape in a notebook input box also gives an empty string.
     """
     text = text.strip().lower()
     if text in ("q", "quit"):
@@ -30,8 +31,10 @@ def parse_rejects(text: str, n: int) -> set[int] | str:
         return "undo"
     if text == "all":
         return set(range(1, n + 1))
-    if not text:
+    if text in ("0", "ok"):
         return set()
+    if not text:
+        raise ValueError("Empty input. Type 0 or ok if all images show a facade")
     parts = [p for p in re.split(r"[\s,;]+", text) if p]
     if not all(p.isdigit() for p in parts):
         raise ValueError(f"Use numbers 1-{n}, 'all', 'u' or 'q': {text!r}")

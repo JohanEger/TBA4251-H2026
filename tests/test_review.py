@@ -6,14 +6,14 @@ from facade.imagery.review import (agreement, append_rows, load_review, page_row
 
 
 @pytest.mark.parametrize("text, expected", [
-    ("", set()), ("  ", set()), ("3", {3}), ("3 7 12", {3, 7, 12}), ("3,7; 12", {3, 7, 12}),
+    ("0", set()), ("ok", set()), (" OK ", set()), ("3", {3}), ("3 7 12", {3, 7, 12}), ("3,7; 12", {3, 7, 12}),
     ("all", {1, 2, 3, 4, 5}), ("q", "quit"), ("U", "undo"),
 ])
 def test_parse_rejects(text, expected):
     assert parse_rejects(text, 5 if text == "all" else 20) == expected
 
 
-@pytest.mark.parametrize("text", ["0", "21", "3 x", "-1"])
+@pytest.mark.parametrize("text", ["", "  ", "21", "3 x", "-1"])
 def test_parse_rejects_invalid(text):
     with pytest.raises(ValueError):
         parse_rejects(text, 20)
