@@ -9,6 +9,7 @@ paths:
   processed: "data/processed"
   models: "data/models"
   places365_categories: "config/places365_categories.txt"   # from CSAILVision/places365 (MIT)
+  image_review: "annotations/image_review.csv"   # manual review, part of the method (in git)
   outputs: "outputs"
 
 #Projected coordinate reference system (CRS) for distances and grid cells. (ETRS89 / UTM zone 32N)
