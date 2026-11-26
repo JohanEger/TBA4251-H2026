@@ -7,6 +7,8 @@ paths:
   fkb_bygning: "data/raw/fkb_bygning/Basisdata_5001_Trondheim_5972_FKB-Bygning_FGDB.gdb"
   interim: "data/interim"
   processed: "data/processed"
+  models: "data/models"
+  places365_categories: "config/places365_categories.txt"   # from CSAILVision/places365 (MIT)
   outputs: "outputs"
 
 #Projected coordinate reference system (CRS) for distances and grid cells. (ETRS89 / UTM zone 32N)
@@ -80,6 +82,54 @@ download:
   thumb_size: 1024          # 256, 1024 or 2048
   min_brightness: 15        # mean grey value 0-255, darker images are faulty
   min_contrast: 5           # std of grey values, flatter images are faulty
+
+# Scene filter with Places365 (#20, Sun et al. S2). Sun used VGG16 (Caffe only);
+# we use the ResNet50 released by the Places365 authors for PyTorch (D15).
+scene_filter:
+  arch: resnet50
+  weights_url: "http://places2.csail.mit.edu/models_places365/resnet50_places365.pth.tar"
+  batch_size: 32
+  threshold: 0.5            # keep if summed probability of building categories >= threshold
+  building_categories:      # outdoor scenes where a building facade is the main content
+    - building_facade
+    - apartment_building/outdoor
+    - house
+    - cottage
+    - chalet
+    - mansion
+    - manufactured_home
+    - shed
+    - barn
+    - barndoor
+    - boathouse
+    - beach_house
+    - oast_house
+    - porch
+    - balcony/exterior
+    - garage/outdoor
+    - shopfront
+    - general_store/outdoor
+    - office_building
+    - hotel/outdoor
+    - inn/outdoor
+    - motel
+    - hospital
+    - schoolhouse
+    - library/outdoor
+    - museum/outdoor
+    - courthouse
+    - embassy
+    - fire_station
+    - loading_dock
+    - church/outdoor
+    - synagogue/outdoor
+    - mosque/outdoor
+    - castle
+    - palace
+    - street                # street-level views where facades line the street
+    - alley
+    - downtown
+    - residential_neighborhood
 
 coverage:
   centre_lonlat: [10.395, 63.4304]   # Torvet, Trondheim
