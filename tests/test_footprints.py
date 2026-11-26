@@ -84,7 +84,7 @@ def test_line_of_sight_status_distance_and_angle():
     assert out.loc["oblique", "angle_deg"] == pytest.approx(20)
     assert out.loc["oblique", "distance_m"] == pytest.approx(10 / np.cos(np.radians(20)))
     assert out.loc["blocked", "hit_building"] == "2"
-    assert out.loc["blocked", "distance_m"] == pytest.approx(10)
+    assert np.isnan(out.loc["blocked", "distance_m"])     # distance and angle only for the target
     assert np.isnan(out.loc["blocked", "angle_deg"])
 
 
@@ -114,6 +114,39 @@ def test_select_images_keeps_only_target_hits():
 def test_camera_deep_inside_large_building():
     big = gpd.GeoDataFrame({B: ["9"]}, geometry=[box(-100, -100, 100, 100)], crs=CRS)
     df = cameras([("deep", "9", 0, 0, 0)])  # 30 m line never reaches the edge
-    out = add_facade_geometry(df, big, B, max_range_m=30)
+    out = add_facade_geometry(df, big, B, max_range_m=30, inside_tolerance_m=2.5)
     assert out["hit_status"].tolist() == ["inside"]
     assert np.isnan(out["angle_deg"]).all()
+
+def test_camera_just_inside_is_moved_out():
+    # Camera 0.5 m inside building 2 (y 10-12), looking north at building 3
+    df = cameras([("near_wall", "3", 25, 11.5, 0)])
+    strict = add_facade_geometry(df, FOOTPRINTS, B).iloc[0]
+    tolerant = add_facade_geometry(df, FOOTPRINTS, B, inside_tolerance_m=2.5).iloc[0]
+    assert strict["hit_status"] == "inside"
+    assert tolerant["hit_status"] == "target"
+    assert tolerant["snapped"]
+    assert tolerant["distance_m"] == pytest.approx(20 - 12.1)
+
+def test_fan_finds_building_beside_the_centre():
+    # Camera at (-5, 0) looks 45 deg east: the central line passes east of building 1.
+    # Lines 10 deg or more to the left hit its south wall (x <= 10 at y = 20).
+    df = cameras([("side", "1", -5, 0, 45)])
+    single = add_facade_geometry(df, FOOTPRINTS, B).iloc[0]
+    fan = add_facade_geometry(df, FOOTPRINTS, B, fan_half_width_deg=20, fan_step_deg=2.5).iloc[0]
+    assert single["hit_status"] in ("none", "other")
+    assert fan["hit_status"] == "target"
+    assert fan["offset_deg"] < 0                       # line used is left of centre
+    # the line closest to the centre that still hits building 1
+    x_hit = -5 + 20 * np.tan(np.radians(45 + fan["offset_deg"]))
+    assert 0 <= x_hit <= 10
+    assert fan["offset_deg"] == pytest.approx(-10)
+    assert fan["angle_deg"] == pytest.approx(35)
+    assert fan["bearing_deg"] == pytest.approx(35)
+
+def test_fan_does_not_see_through_buildings():
+    # Building 3 is fully hidden behind building 2 from (25, 0) within +-10 deg
+    df = cameras([("blocked", "3", 25, 0, 0)])
+    out = add_facade_geometry(df, FOOTPRINTS, B, fan_half_width_deg=10, fan_step_deg=2.5).iloc[0]
+    assert out["hit_status"] == "other"
+    assert out["hit_building"] == "2"
