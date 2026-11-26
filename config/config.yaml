@@ -3,6 +3,8 @@ paths:
   aoi: "config/aoi_trondheim.geojson"
   sefrak: "data/raw/sefrak.geojson"
   images: "data/raw/images"
+  # FKB-Bygning (Norge digitalt licence, obtained via NTNU, not in the repository)
+  fkb_bygning: "data/raw/fkb_bygning/Basisdata_5001_Trondheim_5972_FKB-Bygning_FGDB.gdb"
   interim: "data/interim"
   processed: "data/processed"
   outputs: "outputs"
@@ -48,13 +50,29 @@ mapillary:
   max_images_per_building: 5
   pause_s: 0.0                  #Pause between API calls, raise if rate limited
 
-# Image selection (issue #18, decision D13). Thresholds justified from the exploration in #15.
+# Image selection (#18, #26). "footprint" casts the line of sight against FKB-Bygning
+# footprints (D14), "point" compares heading with the bearing to the SEFRAK point (D13).
 selection:
+  method: footprint
   camera_types: [perspective, fisheye]   # spherical excluded (D12)
-  min_distance_m: 10                      # closer views of a point are too oblique
-  max_distance_m: 30                     # same as search_radius_m
-  max_angle_deg: 20                      # camera heading vs bearing camera -> building
   angle_bin_deg: 5                       # angles within one bin count as equally frontal when ranking
+  footprint:                             # D14
+    min_distance_m: 3                    # camera to facade along the line of sight
+    max_distance_m: 30                   # same as search_radius_m
+    max_angle_deg: 45                    # line of sight vs wall normal, 0 = head-on
+    fan_half_width_deg: 15               # lines of sight within +-15 deg of the image centre
+    fan_step_deg: 2.5
+    inside_tolerance_m: 2.5              # cameras this far inside a footprint are moved out
+    min_wall_length_m: 2                 # shorter outline edges (steps, bay sides) ignored for the angle
+  point:                                 # D13
+    min_distance_m: 10                   # camera to SEFRAK point
+    max_distance_m: 30
+    max_angle_deg: 20                    # camera heading vs bearing camera -> building
+  
+# FKB-Bygning footprints (D14)
+footprints:
+  layer: fkb_bygning_omrade
+  id_field: bygningsnummer
 
 # Image download (issue #19). Thumbnails are 1024 px on the long side, enough for
 # CNN input (224-512 px) and far smaller than originals.
