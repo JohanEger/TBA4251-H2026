@@ -22,7 +22,7 @@ import pandas as pd
 import requests
 
 from facade.config import load_config
-from facade.imagery.review import load_review
+from facade.imagery.review import load_review, one_building_per_image
 from facade.imagery.scene import (Places365Classifier, category_indices, decide,
                                   read_categories, summarise)
 
@@ -62,6 +62,10 @@ def main() -> None:
     building = "bygningsnummer"
 
     images = pd.read_csv(interim / "downloaded_images.csv", dtype={"image_id": str})
+    images, merged, dropped = one_building_per_image(images, building)
+    if merged or dropped:
+        print(f"Images selected for several buildings: {merged} kept for one building, "
+              f"{dropped} dropped because the buildings have different labels")
     ids = images["image_id"].tolist()
     paths = [cfg.path("images") / f"{i}.jpg" for i in ids]
 

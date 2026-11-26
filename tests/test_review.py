@@ -42,3 +42,28 @@ def test_agreement():
     assert out["kept that show facade (precision)"] == pytest.approx(0.5)
     assert out["facade images kept (recall)"] == pytest.approx(0.5)
     assert out["accuracy"] == pytest.approx(0.5)
+
+def test_duplicate_judgements_keep_the_last(tmp_path):
+    path = tmp_path / "review.csv"
+    append_rows(path, page_rows(["a", "a", "b"], {2}))  # same image shown twice on a page
+    review = load_review(path)
+    assert review.set_index("image_id")["shows_facade"].to_dict() == {"a": False, "b": True}
+
+
+def test_queue_shows_each_image_once(tmp_path):
+    images = pd.DataFrame({"image_id": ["a", "a", "b"], "bnr": [1, 2, 1], "rank": [1, 1, 2]})
+    assert review_queue(images, load_review(tmp_path / "none.csv"), "bnr")["image_id"].tolist() == ["a", "b"]
+
+
+def test_one_building_per_image():
+    from facade.imagery.review import one_building_per_image
+    images = pd.DataFrame({
+        "image_id": ["a", "a", "b", "b", "c"],
+        "bnr": [1, 2, 1, 3, 4],
+        "label": ["timber", "timber", "timber", "render", "masonry"],
+        "angle_deg": [20, 5, 1, 2, 3],
+        "distance_m": [10, 10, 10, 10, 10],
+    })
+    out, merged, dropped = one_building_per_image(images, "bnr")
+    assert out.set_index("image_id")["bnr"].to_dict() == {"a": 2, "c": 4}  # a -> smaller angle, b dropped
+    assert (merged, dropped) == (1, 1)

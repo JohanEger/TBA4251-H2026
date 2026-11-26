@@ -45,17 +45,19 @@ def parse_rejects(text: str, n: int) -> set[int] | str:
     return numbers
 
 def load_review(path: Path | str) -> pd.DataFrame:
-    """Review so far, or an empty table."""
+    """Review so far, or an empty table. If an image was judged twice, the last judgement counts."""
     path = Path(path)
     if not path.exists():
         return pd.DataFrame(columns=COLUMNS)
-    return pd.read_csv(path, dtype={"image_id": str})
+    review = pd.read_csv(path, dtype={"image_id": str})
+    return review.drop_duplicates("image_id", keep="last").reset_index(drop=True)
 
 def review_queue(images: pd.DataFrame, review: pd.DataFrame, building: str) -> pd.DataFrame:
     """Images not yet reviewed, grouped by building and in rank order."""
     todo = images[~images["image_id"].astype(str).isin(set(review["image_id"].astype(str)))]
     sort = [building, "rank"] if "rank" in todo.columns else [building]
-    return todo.sort_values(sort, kind="mergesort").reset_index(drop=True)
+    todo = todo.sort_values(sort, kind="mergesort")
+    return todo.drop_duplicates("image_id").reset_index(drop=True)  # an image used for two buildings is shown once
 
 def page_rows(image_ids: list[str], rejects: set[int]) -> pd.DataFrame:
     """Review rows for one page. Image k (1-based) is rejected if k is in `rejects`."""
@@ -88,3 +90,22 @@ def agreement(predicted, truth) -> dict:
         "facade images kept (recall)": tp / truth.sum() if truth.any() else np.nan,
         "accuracy": float((predicted == truth).mean()),
     }
+
+def one_building_per_image(images: pd.DataFrame, building: str) -> tuple[pd.DataFrame, int, int]:
+    """Assign each image to a single building.
+
+    With a fan of lines of sight, one image can see two buildings first and be selected
+    for both. If they have the same label, the row with the smallest facade angle (then
+    distance) is kept. If the labels differ, the image is dropped, since it has no single
+    correct label. Returns the images and the numbers of merged and dropped images.
+    """
+    dup = images["image_id"].duplicated(keep=False)
+    if not dup.any():
+        return images, 0, 0
+    n_labels = images[dup].groupby("image_id")["label"].nunique()
+    conflict = set(n_labels[n_labels > 1].index)
+    out = images[~images["image_id"].isin(conflict)]
+    sort = [c for c in ("image_id", "angle_deg", "distance_m") if c in out.columns]
+    out = out.sort_values(sort, kind="mergesort").drop_duplicates("image_id", keep="first")
+    merged = int(images[dup]["image_id"].nunique()) - len(conflict)
+    return out.reset_index(drop=True), merged, len(conflict)
