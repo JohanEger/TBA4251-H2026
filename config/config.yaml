@@ -56,6 +56,13 @@ selection:
   max_angle_deg: 20                      # camera heading vs bearing camera -> building
   angle_bin_deg: 5                       # angles within one bin count as equally frontal when ranking
 
+# Image download (issue #19). Thumbnails are 1024 px on the long side, enough for
+# CNN input (224-512 px) and far smaller than originals.
+download:
+  thumb_size: 1024          # 256, 1024 or 2048
+  min_brightness: 15        # mean grey value 0-255, darker images are faulty
+  min_contrast: 5           # std of grey values, flatter images are faulty
+
 coverage:
   centre_lonlat: [10.395, 63.4304]   # Torvet, Trondheim
   centre_radius_m: 2000              # "central" = within 2 km of Torvet
