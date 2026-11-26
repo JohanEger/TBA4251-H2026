@@ -44,5 +44,10 @@ split:
   seed: 42
 
 mapillary:
-  search_radius: 30
+  search_radius_m: 30
   max_images_per_building: 5
+  pause_s: 0.0                  #Pause between API calls, raise if rate limited
+
+coverage:
+  centre_lonlat: [10.395, 63.4304]   # Torvet, Trondheim
+  centre_radius_m: 2000              # "central" = within 2 km of Torvet
