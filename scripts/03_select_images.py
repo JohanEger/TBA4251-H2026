@@ -53,7 +53,7 @@ def main() -> None:
         candidates = add_facade_geometry(
             candidates, footprints, bid, crs, max_range_m=settings["max_distance_m"],
             fan_half_width_deg=geo["fan_half_width_deg"], fan_step_deg=geo["fan_step_deg"],
-            inside_tolerance_m=geo["inside_tolerance_m"])
+            inside_tolerance_m=geo["inside_tolerance_m"], min_wall_length_m=geo["min_wall_length_m"])
         print(f"{len(footprints)} footprints, {len(matched)} of {len(buildings)} labelled buildings matched")
         print("Line of sight:", candidates["hit_status"].value_counts().to_dict())
         print(f"Cameras moved out of a footprint: {int(candidates['snapped'].sum())}")

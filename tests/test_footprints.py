@@ -150,3 +150,17 @@ def test_fan_does_not_see_through_buildings():
     out = add_facade_geometry(df, FOOTPRINTS, B, fan_half_width_deg=10, fan_step_deg=2.5).iloc[0]
     assert out["hit_status"] == "other"
     assert out["hit_building"] == "2"
+
+def test_short_step_in_outline_does_not_count_as_frontal():
+    # South facade along y = 0 with a 0.5 m deep, 1 m wide step at x = 10-11.
+    stepped = Polygon([(0, 0), (10, 0), (10, -0.5), (11, -0.5), (11, 0), (20, 0), (20, 10), (0, 10)])
+    # A line running east along the facade (heading 90) hits the step's west edge head-on
+    assert wall_angle(stepped, 10, -0.25, 1, 0) == pytest.approx(0)
+    assert wall_angle(stepped, 10, -0.25, 1, 0, min_length_m=2) == pytest.approx(90)
+    # Frontal views of the facade itself are unaffected
+    assert wall_angle(stepped, 5, 0, 0, 1, min_length_m=2) == pytest.approx(0)
+
+
+def test_min_wall_length_falls_back_on_tiny_buildings():
+    tiny = box(0, 0, 1, 1)
+    assert wall_angle(tiny, 0.5, 0, 0, 1, min_length_m=2) == pytest.approx(0)

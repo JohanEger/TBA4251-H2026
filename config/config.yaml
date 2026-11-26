@@ -59,10 +59,11 @@ selection:
   footprint:                             # D14
     min_distance_m: 3                    # camera to facade along the line of sight
     max_distance_m: 30                   # same as search_radius_m
-    max_angle_deg: 30                    # line of sight vs wall normal, 0 = head-on
+    max_angle_deg: 45                    # line of sight vs wall normal, 0 = head-on
     fan_half_width_deg: 15               # lines of sight within +-15 deg of the image centre
     fan_step_deg: 2.5
     inside_tolerance_m: 2.5              # cameras this far inside a footprint are moved out
+    min_wall_length_m: 2                 # shorter outline edges (steps, bay sides) ignored for the angle
   point:                                 # D13
     min_distance_m: 10                   # camera to SEFRAK point
     max_distance_m: 30

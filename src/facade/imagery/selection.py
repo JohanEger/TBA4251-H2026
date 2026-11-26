@@ -64,28 +64,35 @@ def add_view_geometry(df: pd.DataFrame, bx, by, crs_metric: str | None = None) -
     out["distance_m"] = np.hypot(dx, dy)
     return out
 
-def wall_angle(polygon, px: float, py: float, dx: float, dy: float) -> float:
+def wall_angle(polygon, px: float, py: float, dx: float, dy: float,
+               min_length_m: float = 0.0) -> float:
     """Angle (deg) between direction (dx, dy) and the normal of the wall nearest (px, py).
 
     0 means the line of sight meets the wall head-on, 90 means it runs along it.
+    Edges shorter than `min_length_m` are ignored, so a line running along a facade
+    that clips a small step in the outline is measured against the facade, not the
+    step. If no edge is long enough, all edges are used.
     """
     best, angle = np.inf, np.nan
-    for ring in shapely.get_parts(shapely.boundary(polygon)):
-        xy = shapely.get_coordinates(ring)
-        a, b = xy[:-1], xy[1:]
-        e = b - a
-        length2 = (e ** 2).sum(axis=1)
-        ok = length2 > 0
-        if not ok.any():
-            continue
-        a, e, length2 = a[ok], e[ok], length2[ok]
-        t = np.clip(((px - a[:, 0]) * e[:, 0] + (py - a[:, 1]) * e[:, 1]) / length2, 0, 1)
-        d2 = (a[:, 0] + t * e[:, 0] - px) ** 2 + (a[:, 1] + t * e[:, 1] - py) ** 2
-        i = int(np.argmin(d2))
-        if d2[i] < best:
-            best = d2[i]
-            sin_a = abs(dx * e[i, 0] + dy * e[i, 1]) / np.sqrt(length2[i])
-            angle = float(np.degrees(np.arcsin(min(sin_a, 1.0))))
+    for min_len2 in ((min_length_m ** 2, 1e-12) if min_length_m > 0 else (1e-12,)):
+        for ring in shapely.get_parts(shapely.boundary(polygon)):
+            xy = shapely.get_coordinates(ring)
+            a, b = xy[:-1], xy[1:]
+            e = b - a
+            length2 = (e ** 2).sum(axis=1)
+            ok = length2 >= min_len2
+            if not ok.any():
+                continue
+            a, e, length2 = a[ok], e[ok], length2[ok]
+            t = np.clip(((px - a[:, 0]) * e[:, 0] + (py - a[:, 1]) * e[:, 1]) / length2, 0, 1)
+            d2 = (a[:, 0] + t * e[:, 0] - px) ** 2 + (a[:, 1] + t * e[:, 1] - py) ** 2
+            i = int(np.argmin(d2))
+            if d2[i] < best:
+                best = d2[i]
+                sin_a = abs(dx * e[i, 0] + dy * e[i, 1]) / np.sqrt(length2[i])
+                angle = float(np.degrees(np.arcsin(min(sin_a, 1.0))))
+        if np.isfinite(best):
+            break
     return angle
 
 def snap_cameras(x, y, geoms, tree, tolerance_m: float):
@@ -119,13 +126,15 @@ def snap_cameras(x, y, geoms, tree, tolerance_m: float):
 def add_facade_geometry(df: pd.DataFrame, footprints, building: str,
                         crs_metric: str | None = None, max_range_m: float = 30.0,
                         fan_half_width_deg: float = 0.0, fan_step_deg: float = 2.5,
-                        inside_tolerance_m: float = 0.0) -> pd.DataFrame:
+                        inside_tolerance_m: float = 0.0,
+                        min_wall_length_m: float = 0.0) -> pd.DataFrame:
     """Cast a fan of lines of sight from each camera and find what each one hits first.
 
     Lines are cast every `fan_step_deg` within +-`fan_half_width_deg` of the camera
     heading, up to `max_range_m`. The image's building counts as seen if at least one
     line hits it before any other building. The line closest to the image centre is
-    used for distance and facade angle. `footprints` is a GeoDataFrame with `building`
+    used for distance and facade angle (walls shorter than `min_wall_length_m` are
+    ignored for the angle, see `wall_angle`). `footprints` is a GeoDataFrame with `building`
     IDs and polygons for all buildings that can block the view, in the same CRS as
     cam_x, cam_y. Adds
 
@@ -215,7 +224,7 @@ def add_facade_geometry(df: pd.DataFrame, footprints, building: str,
                 cams[rt], inter[seen["inter"].to_numpy()])).reshape(-1, 2, 2)[:, 1, :]
             for k in range(len(seen)):
                 angle[rows_t[k]] = wall_angle(geoms[seen["poly"].iat[k]], pt[k, 0], pt[k, 1],
-                                              dx[rt[k]], dy[rt[k]])
+                                              dx[rt[k]], dy[rt[k]], min_wall_length_m)
 
     out["heading_deg"] = heading
     out["bearing_deg"] = (heading + np.nan_to_num(offset)) % 360
