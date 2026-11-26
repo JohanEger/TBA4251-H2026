@@ -7,7 +7,7 @@ from facade.config import load_config
 from facade.imagery.selection import (add_view_geometry, angle_difference, camera_heading,
                                       grid_bearing, limit_per_building, meridian_convergence,
                                       one_per_sequence, prepare_candidates, rank,
-                                      select_images)
+                                      select_images, settings_from_config)
 
 CRS = "EPSG:25832"
 B = "bygningsnummer"
@@ -160,12 +160,17 @@ def test_select_images_empty_input():
     assert selected.empty
     assert attrition["images"].eq(0).all()
 
-
-def test_project_config_has_selection_settings():
+@pytest.mark.parametrize("method", ["footprint","point"])
+def test_project_config_has_selection_settings(method):
     cfg = load_config()
-    sel = cfg["selection"]
-    assert set(sel["camera_types"]) <= {"perspective", "fisheye", "spherical"}
-    assert "spherical" not in sel["camera_types"]  # D12
-    assert 0 <= sel["min_distance_m"] < sel["max_distance_m"] <= cfg["mapillary"]["search_radius_m"]
-    assert 0 < sel["max_angle_deg"] <= 45
-    assert cfg["mapillary"]["max_images_per_building"] >= 1
+    assert cfg["selection"]["method"] in ("footprint", "point")
+    settings = settings_from_config(cfg, method)
+    assert set(settings["camera_types"]) <= {"perspective", "fisheye", "spherical"}
+    assert "spherical" not in settings["camera_types"]  # D12
+    assert 0 <= settings["min_distance_m"] < settings["max_distance_m"] <= cfg["mapillary"]["search_radius_m"]
+    assert 0 < settings["max_angle_deg"] <= 45
+    assert settings["max_images_per_building"] >= 1
+
+def test_project_config_has_footprint_settings():
+    fp = load_config()["footprints"]
+    assert fp["layer"] and fp["id_field"]
