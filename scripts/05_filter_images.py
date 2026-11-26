@@ -1,13 +1,15 @@
-"""Remove images that do not show a building facade, with a Places365 classifier (#20).
+"""Remove images that do not show a building facade (#28).
 
-Classifies every image in `data/interim/downloaded_images.csv` and keeps it if the
-summed probability of the building-related categories in config.yaml reaches the
-threshold. Model weights are downloaded once to `data/models/`. The full class
-probabilities are cached, so categories and threshold can be changed without running
-the model again. Writes
+The decision comes from the manual review in `annotations/image_review.csv`
+(notebook 07). As in Sun et al. (2025) section S2, every image is also classified with
+a Places365 scene classifier and kept automatically if the summed probability of the
+building-related categories in config.yaml reaches the threshold. This automatic
+decision is used for images not yet reviewed and is kept for comparison. Model weights
+are downloaded once to `data/models/`, and class probabilities are cached. Writes
 
     data/interim/places365_probs.npz   class probabilities per image (cache)
-    data/interim/scene_filter.csv      every image with building score, top categories, kept
+    data/interim/scene_filter.csv      every image with building score, top categories,
+                                       Places365 decision, manual decision and final decision
     data/interim/filtered_images.csv   kept images, input to M3
 """
 
@@ -20,6 +22,7 @@ import pandas as pd
 import requests
 
 from facade.config import load_config
+from facade.imagery.review import load_review
 from facade.imagery.scene import (Places365Classifier, category_indices, decide,
                                   read_categories, summarise)
 
@@ -70,16 +73,26 @@ def main() -> None:
     probs = cached_probs(ids, paths, interim / "places365_probs.npz",
                          lambda: Places365Classifier(weights, arch=sf["arch"]), sf["batch_size"])
     scores = summarise(probs, categories, building_idx)
-    scores["kept"] = decide(scores["building_score"], sf["threshold"])
+    scores["kept_places365"] = decide(scores["building_score"], sf["threshold"])
     result = pd.concat([images.reset_index(drop=True), scores], axis=1)
 
+    review = load_review(cfg.path("image_review"))[["image_id", "shows_facade"]]
+    result = result.merge(review, on="image_id", how="left", validate="one_to_one")
+    result["shows_facade"] = result["shows_facade"].astype("boolean")
+    reviewed = result["shows_facade"].notna()
+    result["kept"] = result["shows_facade"].fillna(result["kept_places365"]).astype(bool)
+    print(f"Manual review covers {int(reviewed.sum())} of {len(result)} images"
+          + ("" if reviewed.all() else ", the rest use the Places365 decision"))
+
     cols = ["image_id", building, "label", "building_score", "top1", "top1_p", "top2", "top2_p",
-            "top3", "top3_p", "kept"]
+            "top3", "top3_p", "kept_places365", "shows_facade", "kept"]
     result[cols].to_csv(interim / "scene_filter.csv", index=False)
     kept = result[result["kept"]]
-    kept.drop(columns="kept").to_csv(interim / "filtered_images.csv", index=False)
+    kept.drop(columns=["kept", "kept_places365", "shows_facade"]).to_csv(
+        interim / "filtered_images.csv", index=False)
 
-    print(f"\nKept {len(kept)} of {len(result)} images (threshold {sf['threshold']})")
+    print(f"\nKept {len(kept)} of {len(result)} images "
+          f"(Places365 alone would keep {int(result['kept_places365'].sum())})")
     summary = pd.DataFrame({
         "images": result.groupby("label").size(),
         "kept images": kept.groupby("label").size(),

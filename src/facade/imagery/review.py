@@ -1,0 +1,87 @@
+"""Manual review of whether each image shows a facade (#28).
+
+Images are shown in pages of numbered thumbnails, grouped by building. The reviewer
+types the numbers of the images that do NOT show the facade clearly enough to judge
+its cladding. Results are appended to a CSV after every page, so the review can be
+stopped and resumed. The label is not shown, so it cannot influence the judgement.
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+COLUMNS = ["image_id", "shows_facade", "reviewed_at"]
+
+def parse_rejects(text: str, n: int) -> set[int] | str:
+    """Numbers (1..n) of rejected images from input like '3 7, 12'.
+
+    Returns 'quit' for q, 'undo' for u, all numbers for 'all', and an empty set for
+    empty input. Raises ValueError on numbers outside 1..n or other text.
+    """
+    text = text.strip().lower()
+    if text in ("q", "quit"):
+        return "quit"
+    if text in ("u", "undo"):
+        return "undo"
+    if text == "all":
+        return set(range(1, n + 1))
+    if not text:
+        return set()
+    parts = [p for p in re.split(r"[\s,;]+", text) if p]
+    if not all(p.isdigit() for p in parts):
+        raise ValueError(f"Use numbers 1-{n}, 'all', 'u' or 'q': {text!r}")
+    numbers = {int(p) for p in parts}
+    bad = sorted(k for k in numbers if not 1 <= k <= n)
+    if bad:
+        raise ValueError(f"Numbers outside 1-{n}: {bad}")
+    return numbers
+
+def load_review(path: Path | str) -> pd.DataFrame:
+    """Review so far, or an empty table."""
+    path = Path(path)
+    if not path.exists():
+        return pd.DataFrame(columns=COLUMNS)
+    return pd.read_csv(path, dtype={"image_id": str})
+
+def review_queue(images: pd.DataFrame, review: pd.DataFrame, building: str) -> pd.DataFrame:
+    """Images not yet reviewed, grouped by building and in rank order."""
+    todo = images[~images["image_id"].astype(str).isin(set(review["image_id"].astype(str)))]
+    sort = [building, "rank"] if "rank" in todo.columns else [building]
+    return todo.sort_values(sort, kind="mergesort").reset_index(drop=True)
+
+def page_rows(image_ids: list[str], rejects: set[int]) -> pd.DataFrame:
+    """Review rows for one page. Image k (1-based) is rejected if k is in `rejects`."""
+    now = datetime.now().isoformat(timespec="seconds")
+    return pd.DataFrame({
+        "image_id": [str(i) for i in image_ids],
+        "shows_facade": [k + 1 not in rejects for k in range(len(image_ids))],
+        "reviewed_at": now,
+    })
+
+def append_rows(path: Path | str, rows: pd.DataFrame) -> None:
+    """Append rows to the review file, creating it with a header if needed."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    rows[COLUMNS].to_csv(path, mode="a", header=not path.exists(), index=False)
+
+def remove_rows(path: Path | str, image_ids: list[str]) -> None:
+    """Remove rows (undo the last page)."""
+    review = load_review(path)
+    review[~review["image_id"].isin([str(i) for i in image_ids])].to_csv(path, index=False)
+
+def agreement(predicted, truth) -> dict:
+    """Precision and recall of an automatic keep decision against manual judgements."""
+    predicted = np.asarray(predicted, dtype=bool)
+    truth = np.asarray(truth, dtype=bool)
+    tp = int((predicted & truth).sum())
+    return {
+        "kept": int(predicted.sum()),
+        "kept that show facade (precision)": tp / predicted.sum() if predicted.any() else np.nan,
+        "facade images kept (recall)": tp / truth.sum() if truth.any() else np.nan,
+        "accuracy": float((predicted == truth).mean()),
+    }
