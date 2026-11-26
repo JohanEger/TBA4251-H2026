@@ -16,7 +16,8 @@ import requests
 from pyproj import Transformer
 from shapely.geometry import Point
 
-API_URL = "https://graph.mapillary.com/images"
+GRAPH_URL = "https://graph.mapillary.com"
+API_URL = f"{GRAPH_URL}/images"
 FIELDS = [
     "id", "captured_at", "camera_type", "is_pano",
     "compass_angle", "computed_compass_angle",
@@ -25,6 +26,7 @@ FIELDS = [
     "creator",  # photographer, needed for CC BY-SA attribution
 ]
 RETRY_STATUS = {429, 500, 502, 503, 504}
+EXPIRED_STATUS = {403, 404, 410}  # signed thumbnail URLs expire after a few weeks
 
 class MapillaryClient:
     def __init__(self, token: str, cache_dir: Path | str, crs_metric: str,
@@ -76,6 +78,50 @@ class MapillaryClient:
         if self.pause_s:
             time.sleep(self.pause_s)
         return data
+
+    def _get(self, url: str, params: dict | None = None, auth: bool = True) -> requests.Response:
+        """GET with retries on rate limits and server errors.
+
+        With auth=False the token is not sent, which is used for the image CDN.
+        """
+        headers = None if auth else {"Authorization": None}  # None removes the session header
+        for attempt in range(self.max_retries + 1):
+            resp = self.session.get(url, params=params, headers=headers, timeout=self.timeout)
+            if resp.status_code in RETRY_STATUS and attempt < self.max_retries:
+                time.sleep(2 ** attempt)
+                continue
+            return resp
+        return resp
+
+    def thumb_url(self, image_id: str, size: int) -> str:
+        """Fresh thumbnail URL for one image (size 256, 1024, 2048 or "original")."""
+        field = f"thumb_{size}_url"
+        resp = self._get(f"{GRAPH_URL}/{image_id}", params={"fields": field})
+        resp.raise_for_status()
+        return resp.json()[field]
+
+    def download_image(self, image_id: str, dest: Path | str, size: int = 1024,
+                       url: str | None = None) -> bool:
+        """Save one thumbnail to `dest`. Returns False if the file was already there.
+
+        Tries `url` first (e.g. stored in a CSV). If it is missing or has expired,
+        a fresh URL is requested. The file is written to a temporary name and then
+        renamed, so an interrupted run never leaves a half-written image.
+        """
+        dest = Path(dest)
+        if dest.exists():
+            return False
+        resp = self._get(url, auth=False) if isinstance(url, str) and url else None
+        if resp is None or resp.status_code in EXPIRED_STATUS:
+            resp = self._get(self.thumb_url(image_id, size), auth=False)
+        resp.raise_for_status()
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(dest.suffix + ".part")
+        tmp.write_bytes(resp.content)
+        tmp.replace(dest)
+        if self.pause_s:
+            time.sleep(self.pause_s)
+        return True
 
 def images_frame(records: list[dict], point: Point, crs_metric: str,
                  radius_m: float | None = None) -> pd.DataFrame:
