@@ -24,9 +24,12 @@ cp .env.example .env            # add your API tokens, never commit .env
 |---|---|---|---|
 | SEFRAK buildings | Riksantikvaren's OGC API (https://api.ra.no/KulturminnerSEFRAKbygninger) | NLOD | `data/raw/sefrak.geojson` |
 | Street-level images | Mapillary API | CC-BY-SA 4.0 | `data/raw/images/` |
+| Building footprints (FKB-Bygning*) | Geonorge, Trondheim (5001), FGDB in EUREF89 UTM 32, via a Norge digitalt party | Norge digitalt | `data/raw/fkb_bygning/` (see `paths.fkb_bygning`) |
 
 The study area is a polygon in `config/aoi_trondheim.geojson`. Paths, field names
 and the class mapping are set in `config/config.yaml`.
+
+*FKB-Bygning is not openly available and is not included in the repository. It is used to select images that show the facade from the front (D14). Without it, set `selection.method: point` in `config/config.yaml` to use the point-based selection (D13)
 
 ## Running
 
