@@ -98,11 +98,14 @@ def limit_per_building(ranked: pd.DataFrame, building: str, n: int) -> pd.DataFr
 
 def select_images(df: pd.DataFrame, building: str, *, camera_types, min_distance_m: float,
                   max_distance_m: float, max_angle_deg: float, angle_bin_deg: float,
-                  max_images_per_building: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+                  max_images_per_building: int, return_ranked: bool = False):
     """Apply all selection steps to candidates that already have view geometry.
 
-    Returns the selected images (ranked, with `rank` 1..n per building) and an
-    attrition table with images and buildings left after each step (input to #22).
+    Returns the selected images (with `rank` 1..n per building) and an attrition
+    table with images and buildings left after each step (input to #22). With
+    `return_ranked=True`, also returns every image that passed the filters and
+    sequence thinning, ranked but not limited, so later steps (#19) can fall back
+    to the next image when a selected one turns out to be unusable.
     """
     steps = []
 
@@ -121,7 +124,11 @@ def select_images(df: pd.DataFrame, building: str, *, camera_types, min_distance
     ranked = rank(df, building, angle_bin_deg)
     ranked = one_per_sequence(ranked, building)
     log("one per sequence", ranked)
-    selected = limit_per_building(ranked, building, max_images_per_building).copy()
+    ranked = ranked.copy()
+    ranked["rank"] = ranked.groupby(building, sort=False).cumcount() + 1
+    selected = ranked[ranked["rank"] <= max_images_per_building]
     log("max per building", selected)
-    selected["rank"] = selected.groupby(building, sort=False).cumcount() + 1
-    return selected.reset_index(drop=True), pd.DataFrame(steps)
+    selected = selected.reset_index(drop=True)
+    if return_ranked:
+        return selected, pd.DataFrame(steps), ranked.reset_index(drop=True)
+    return selected, pd.DataFrame(steps)

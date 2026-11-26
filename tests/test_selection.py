@@ -145,6 +145,15 @@ def test_select_images_filters_and_invariants():
     assert attrition["images"].tolist() == [9, 8, 7, 5, 4, 3, 2]
     assert attrition["buildings"].iloc[-1] == 1
 
+def test_ranked_list_extends_selection():
+    df = frame([(f"i{k}", 1, f"s{k}", float(k), 15.0, 0) for k in range(4)]
+               + [("dup", 1, "s0", 0.5, 15.0, 0), ("j", 2, "t", 1.0, 15.0, 0)])
+    selected, _, ranked = select_images(df, B, **SETTINGS, return_ranked=True)
+    assert len(ranked) == 5                                   # all but the sequence duplicate
+    assert not ranked.duplicated([B, "sequence"]).any()
+    assert ranked[ranked[B] == 1]["rank"].tolist() == [1, 2, 3, 4]
+    pd.testing.assert_frame_equal(
+        ranked[ranked["rank"] <= SETTINGS["max_images_per_building"]].reset_index(drop=True), selected)
 
 def test_select_images_empty_input():
     selected, attrition = select_images(frame([]), B, **SETTINGS)

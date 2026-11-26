@@ -5,6 +5,8 @@ applies the selection in `facade.imagery.selection` with thresholds from config.
 and writes
 
     data/interim/selected_images.csv     one row per selected image
+    data/interim/ranked_images.csv       all images that passed the filters, ranked,
+                                         for fallback when an image is unusable (#19)
     data/interim/selection_attrition.csv images and buildings left after each step
 """
 
@@ -33,7 +35,7 @@ def main() -> None:
                              dtype={"id": str, "sequence": str, bid: str})
     candidates = prepare_candidates(candidates, buildings, bid, cfg["crs_metric"])
 
-    selected, attrition = select_images(
+    selected, attrition, ranked = select_images(
         candidates, bid,
         camera_types=sel["camera_types"],
         min_distance_m=sel["min_distance_m"],
@@ -41,14 +43,18 @@ def main() -> None:
         max_angle_deg=sel["max_angle_deg"],
         angle_bin_deg=sel["angle_bin_deg"],
         max_images_per_building=cfg["mapillary"]["max_images_per_building"],
+        return_ranked=True,
     )
 
-    selected = selected.rename(columns={"id": "image_id", bid: "bygningsnummer"})
+    names = {"id": "image_id", bid: "bygningsnummer"}
+    selected = selected.rename(columns=names)
     selected[OUTPUT_COLUMNS].to_csv(interim / "selected_images.csv", index=False)
+    ranked.rename(columns=names)[OUTPUT_COLUMNS].to_csv(interim / "ranked_images.csv", index=False)
     attrition.to_csv(interim / "selection_attrition.csv", index=False)
 
     per_building = selected.groupby("bygningsnummer").size()
     print(attrition.to_string(index=False))
+    print(f"\nRanked images kept for fallback: {len(ranked)}")
     print(f"\nBuildings with >= 1 selected image: {len(per_building)} of {len(buildings)} labelled")
     print(f"Images per building: {per_building.value_counts().sort_index().to_dict()}")
     print(selected.drop_duplicates("bygningsnummer")["label"].value_counts().to_string())
