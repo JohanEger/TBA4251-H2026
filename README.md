@@ -34,6 +34,7 @@ and the class mapping are set in `config/config.yaml`.
 python scripts/00_fetch_sefrak.py           # download SEFRAK buildings inside the AOI
 python scripts/00_fetch_sefrak.py --list    # list collections offered by the API
 python scripts/01_label_sefrak.py           # assign material classes, save data/interim/sefrak_labelled.gpkg
+python scripts/02_image_coverage.py          # find Mapillary images near each building (cached)
 ```
 
 ## Testing
@@ -46,7 +47,7 @@ Tests run automatically on GitHub Actions for every pull request and every push 
 
 ## Repository layout
 
-```
+```md
 config/         configuration (YAML)
 data/           raw / interim / processed data (git-ignored except .gitkeep)
 notebooks/      exploration and result presentation only, no core logic
