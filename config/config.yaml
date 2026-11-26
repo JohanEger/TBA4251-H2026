@@ -48,6 +48,14 @@ mapillary:
   max_images_per_building: 5
   pause_s: 0.0                  #Pause between API calls, raise if rate limited
 
+# Image selection (issue #18, decision D13). Thresholds justified from the exploration in #15.
+selection:
+  camera_types: [perspective, fisheye]   # spherical excluded (D12)
+  min_distance_m: 5                      # closer views of a point are too oblique
+  max_distance_m: 30                     # same as search_radius_m
+  max_angle_deg: 20                      # camera heading vs bearing camera -> building
+  angle_bin_deg: 5                       # angles within one bin count as equally frontal when ranking
+
 coverage:
   centre_lonlat: [10.395, 63.4304]   # Torvet, Trondheim
   centre_radius_m: 2000              # "central" = within 2 km of Torvet
