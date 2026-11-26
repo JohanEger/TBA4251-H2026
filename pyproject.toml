@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "ipykernel", "matplotlib", "contextily"]
+ml = ["torch","torchvision"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

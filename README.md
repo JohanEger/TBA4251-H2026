@@ -25,6 +25,7 @@ cp .env.example .env            # add your API tokens, never commit .env
 | SEFRAK buildings | Riksantikvaren's OGC API (https://api.ra.no/KulturminnerSEFRAKbygninger) | NLOD | `data/raw/sefrak.geojson` |
 | Street-level images | Mapillary API | CC-BY-SA 4.0 | `data/raw/images/` |
 | Building footprints (FKB-Bygning*) | Geonorge, Trondheim (5001), FGDB in EUREF89 UTM 32, via a Norge digitalt party | Norge digitalt | `data/raw/fkb_bygning/` (see `paths.fkb_bygning`) |
+| Scene classifier (Places365 ResNet50) | Downloaded automatically by `scripts/05_filter_images.py`, category list in `config/places365_categories.txt` | MIT (CSAILVision/places365) | `data/models/` |
 
 The study area is a polygon in `config/aoi_trondheim.geojson`. Paths, field names
 and the class mapping are set in `config/config.yaml`.
