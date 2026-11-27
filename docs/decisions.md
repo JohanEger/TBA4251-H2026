@@ -133,3 +133,11 @@ and the reason for the choice. Newest last.
 - **Decision:** A stratified sample of 100 buildings with at least one kept image (40 timber, 35 render, 25 masonry, seed 21) is judged blind, without the label. The main cladding of the walls is recorded. Mixed facades are judged by the main facade, usually the one facing the street, and noted as mixed. For buildings with a shopfront, the walls above it are judged. Rusticated render is render, exposed brick or stone with offset joints and colour variation is masonry, and plates such as fibre cement are other. Buildings where the images show several buildings with no clear main one are recorded as cannot tell. The judgements are stored in `annotations/label_check.csv`, with the first judgement kept for buildings that were judged again.
 - **Alternatives:** Showing the label and recording agree or disagree, which is faster but lets the label influence the judgement.
 - **Reason:** A blind judgement gives an honest estimate of how well the 1975–95 labels match today's facades (research question 3). The criteria were sharpened during the check, so the disagreements were judged again blind, mixed with an equal number of agreements, and both rates are reported.
+
+## D18 Binary timber versus non-timber as the main model
+
+- **Date:** 2026-11-27
+- **Related:** #22, #21, D8, D9
+- **Decision:** The main model separates timber from non-timber (render and masonry merged, 127 buildings). The three-class model (timber, render, masonry) is trained and reported as secondary.
+- **Alternatives:** Three classes as the main model, as in the plan. Dropping masonry.
+- **Reason:** After M2, masonry has 38 buildings and 75 images, below the threshold of about 40 buildings set before M3, so a spatially blocked test fold would hold only a handful of masonry buildings and its scores would be very uncertain. The label check also found the boundary between render and masonry the least reliable (stone that looks rendered, D9). Timber versus non-timber is the distinction the data supports, and keeping the three-class model as secondary still shows how far the approach can go.
