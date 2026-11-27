@@ -7,7 +7,7 @@ import pandas as pd
 from facade.config import load_config
 from facade.imagery.orientation import open_upright
 from facade.model.embeddings import (build_backbone, embedding_meta, make_transform,
-                                     torch_embedder, update_embeddings)
+                                     preprocessing, run_name, torch_embedder, update_embeddings)
 
 
 def main():
@@ -25,14 +25,15 @@ def main():
     def load_image(i):
         return open_upright(files[i], 3 if upside_down[i] else 1)
 
-    transform = make_transform(e["resize"], e["crop"], e["mean"], e["std"], e["interpolation"])
-    for arch in e["models"]:
+    for run in e["runs"]:
+        name = run_name(run)
+        prep = preprocessing(run["arch"], e["weights"], run["crop"])
         start = time.perf_counter()
-        embed = torch_embedder(build_backbone(arch, e["weights"]), transform)
-        out = update_embeddings(cfg.path("processed") / f"embeddings_{arch}.npz", ds["image_id"],
-                                load_image, embed, embedding_meta(e, arch),
+        embed = torch_embedder(build_backbone(run["arch"], e["weights"]), make_transform(**prep))
+        out = update_embeddings(cfg.path("processed") / f"embeddings_{name}.npz", ds["image_id"],
+                                load_image, embed, embedding_meta(run["arch"], e["weights"], prep),
                                 batch_size=e["batch_size"], flip=e["flip"])
-        print(f"{arch}: {out['features'].shape[0]} images, {out['features'].shape[1]} features, "
+        print(f"{name}: {out['features'].shape[0]} images, {out['features'].shape[1]} features, "
               f"{out['computed']} computed in {time.perf_counter() - start:.0f} s")
 
 
