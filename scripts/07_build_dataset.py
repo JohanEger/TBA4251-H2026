@@ -1,0 +1,41 @@
+"""Build the image dataset with labels and cross-validation folds."""
+
+import geopandas as gpd
+import pandas as pd
+
+from facade.config import load_config
+from facade.data.dataset import build_dataset
+from facade.evaluate.splits import FOLD_COLUMNS, add_folds, check_folds, fold_summary
+from facade.imagery.orientation import load_upside_down
+
+
+def main():
+    cfg = load_config()
+    B = cfg["sefrak"]["building_id_field"]
+    s = cfg["split"]
+    interim = cfg.path("interim")
+
+    images = pd.read_csv(interim / "filtered_images.csv", dtype={"image_id": str, B: str})
+    buildings = gpd.read_file(interim / "sefrak_labelled.gpkg")
+    ds = build_dataset(images, buildings, load_upside_down(cfg.path("upside_down")),
+                       cfg["crs_metric"], B)
+    ds = add_folds(ds, B, s["n_folds"], s["cell_size"], s["seed"])
+    for w in check_folds(ds, B, s["min_non_timber"]):
+        print("Warning:", w)
+
+    processed = cfg.path("processed")
+    processed.mkdir(parents=True, exist_ok=True)
+    ds.to_csv(processed / "dataset.csv", index=False)
+
+    summary = pd.concat({c: fold_summary(ds, B, c) for c in FOLD_COLUMNS}, names=["split", "fold"])
+    outputs = cfg.path("outputs")
+    outputs.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(outputs / "folds.csv")
+
+    print(f"{len(ds)} images, {ds[B].nunique()} buildings, {ds['cell'].nunique()} cells, "
+          f"{ds['upside_down'].sum()} upside down")
+    print(summary.to_string())
+
+
+if __name__ == "__main__":
+    main()

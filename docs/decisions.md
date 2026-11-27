@@ -141,3 +141,11 @@ and the reason for the choice. Newest last.
 - **Decision:** The main model separates timber from non-timber (render and masonry merged, 127 buildings). The three-class model (timber, render, masonry) is trained and reported as secondary.
 - **Alternatives:** Three classes as the main model, as in the plan. Dropping masonry.
 - **Reason:** After M2, masonry has 38 buildings and 75 images, below the threshold of about 40 buildings set before M3, so a spatially blocked test fold would hold only a handful of masonry buildings and its scores would be very uncertain. The label check also found the boundary between render and masonry the least reliable (stone that looks rendered, D9). Timber versus non-timber is the distinction the data supports, and keeping the three-class model as secondary still shows how far the approach can go.
+
+## D19 Folds balanced by class, grouped by grid cell or building
+
+- **Date:** 2026-11-27
+- **Related:** #35, D18
+- **Decision:** Buildings are assigned to five folds in two ways. The spatial split assigns whole 500 m grid cells (EPSG:25832), and the random split assigns single buildings. In both, groups are shuffled with a fixed seed, sorted by their number of non-timber buildings, and each is given to the fold with the smallest share of non-timber buildings and of all buildings so far. All images of a building share its fold.
+- **Alternatives:** Assigning cells to folds purely at random. A random split by image, as in Sun et al. (2025), which places images of the same building in training and test.
+- **Reason:** The dataset is 94% central Trondheim and has 127 non-timber buildings, so purely random assignment of a few dense cells could leave a fold with almost no non-timber buildings. Using the same balanced assignment for both splits means they differ only in the grouping unit, so the gap between them measures spatial leakage rather than differences in class balance. The spatial split has 36 cells, and its folds hold 21 to 30 non-timber buildings, against 25 to 26 in the random split. Masonry is clustered in a few central cells, so the spatial folds hold 2 to 18 masonry buildings against 6 to 11 in the random split. Metrics are computed on the pooled out-of-fold predictions, but the three-class model is trained on as few as 20 masonry buildings in some spatial folds.
