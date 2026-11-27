@@ -73,6 +73,19 @@ embeddings:
   flip: true                       # also embed the mirrored image (test-time augmentation)
   image_file: "{image_id}.jpg"     # file name in paths.images
 
+# Classifier on the image embeddings (D21)
+train:
+  embedding: efficientnet_b0
+  flip_mean: true                    # average the embeddings of the image and its mirror
+  tasks:                             # task name -> label column in dataset.csv
+    binary: binary
+    three_class: label
+  splits:                            # split name -> fold column in dataset.csv
+    spatial: fold_spatial
+    random: fold_random
+  C: [0.0001, 0.001, 0.01, 0.1, 1]   # inverse regularisation strength, chosen per test fold
+  max_iter: 5000
+
 mapillary:
   search_radius_m: 30
   max_images_per_building: 5
