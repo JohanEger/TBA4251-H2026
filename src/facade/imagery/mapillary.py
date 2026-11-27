@@ -100,6 +100,12 @@ class MapillaryClient:
         resp.raise_for_status()
         return resp.json()[field]
 
+    def image_field(self, image_id: str, field: str):
+        """One metadata field for one image from the Graph API (None if not set)."""
+        resp = self._get(f"{GRAPH_URL}/{image_id}", params={"fields": field})
+        resp.raise_for_status()
+        return resp.json().get(field)
+
     def download_image(self, image_id: str, dest: Path | str, size: int = 1024,
                        url: str | None = None) -> bool:
         """Save one thumbnail to `dest`. Returns False if the file was already there.
