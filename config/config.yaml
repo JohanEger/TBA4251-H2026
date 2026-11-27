@@ -83,7 +83,7 @@ train:
   splits:                            # split name -> fold column in dataset.csv
     spatial: fold_spatial
     random: fold_random
-  C: [0.0001, 0.001, 0.01, 0.1, 1]   # inverse regularisation strength, chosen per test fold
+  C: [0.0001, 0.001, 0.01, 0.1, 1, 10]   # inverse regularisation strength, chosen per test fold
   max_iter: 5000
 
 mapillary:
