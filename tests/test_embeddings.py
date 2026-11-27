@@ -3,7 +3,7 @@ import pytest
 from PIL import Image
 
 from facade.config import load_config
-from facade.model.embeddings import embedding_meta, load_embeddings, update_embeddings
+from facade.model.embeddings import embedding_meta, load_embeddings, run_name, update_embeddings
 
 META = {"arch": "fake"}
 VALUES = {"a": 10, "b": 20, "c": 30}
@@ -98,16 +98,24 @@ def test_load_embeddings_aligns_and_checks(tmp_path):
     with pytest.raises(KeyError, match="no embedding"):
         load_embeddings(path, ["a", "x"])
 
-
-def test_project_config_has_embedding_settings():
+def test_project_config_has_embedding_runs():
     e = load_config()["embeddings"]
-    assert e["models"] and e["batch_size"] >= 1
-    assert e["crop"] <= e["resize"]
-    assert len(e["mean"]) == len(e["std"]) == 3
-    assert "{image_id}" in e["image_file"]
-    meta = embedding_meta(e, e["models"][0])
-    assert meta["arch"] == e["models"][0]
+    names = [run_name(r) for r in e["runs"]]
+    assert len(names) == len(set(names))
+    assert e["main"] in names
+    assert e["batch_size"] >= 1 and "{image_id}" in e["image_file"]
 
+def test_embedding_meta_is_json_normalised():
+    meta = embedding_meta("a", "W", {"crop": 224, "mean": (0.5, 0.5, 0.5)})
+    assert meta == {"arch": "a", "weights": "W", "crop": 224, "mean": [0.5, 0.5, 0.5]}
+
+def test_preprocessing_from_weights():
+    pytest.importorskip("torchvision")
+    from facade.model.embeddings import preprocessing
+    p = preprocessing("efficientnet_b0")                       # no download, only metadata
+    assert (p["resize"], p["crop"], p["interpolation"]) == (256, 224, "bicubic")
+    assert preprocessing("efficientnet_b0", crop=448)["resize"] == 512
+    assert preprocessing("resnet50")["interpolation"] == "bilinear"
 
 def test_backbone_returns_feature_vectors():
     pytest.importorskip("torchvision")

@@ -10,12 +10,26 @@ from typing import Callable, Iterable
 import numpy as np
 from PIL import Image, ImageOps
 
-META_KEYS = ["weights", "resize", "crop", "interpolation", "mean", "std"]
+def run_name(run: dict) -> str:
+    """Name of an embedding run, e.g. efficientnet_b0_224."""
+    return f"{run['arch']}_{run['crop']}"
 
-def embedding_meta(settings: dict, arch: str) -> dict:
+def preprocessing(arch: str, weights: str = "IMAGENET1K_V1", crop: int | None = None) -> dict:
+    """Preprocessing of the torchvision weights, optionally with another crop size.
+
+    The resize keeps the weights' ratio of resize to crop (256 to 224 for most models).
+    """
+    from torchvision.models import get_model_weights
+
+    t = get_model_weights(arch)[weights].transforms()
+    base_crop, base_resize = t.crop_size[0], t.resize_size[0]
+    crop = crop or base_crop
+    return {"resize": round(crop * base_resize / base_crop), "crop": crop,
+            "interpolation": t.interpolation.value, "mean": list(t.mean), "std": list(t.std)}
+
+def embedding_meta(arch: str, weights: str, prep: dict) -> dict:
     """Settings that change the embeddings. A cache made with other settings is not reused."""
-    meta = {"arch": arch, **{k: settings[k] for k in META_KEYS}}
-    return json.loads(json.dumps(meta, sort_keys=True))
+    return json.loads(json.dumps({"arch": arch, "weights": weights, **prep}, sort_keys=True))
 
 def save_cache(path: Path, features: dict, features_flip: dict | None, meta: dict) -> None:
     """Write embeddings to an .npz file, via a temporary file so a crash cannot corrupt it."""
