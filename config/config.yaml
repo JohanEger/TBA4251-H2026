@@ -51,12 +51,13 @@ label_check:
     render: 35
     masonry: 25
 
+# Cross-validation folds (#35, D19). Both splits are computed, `method` names the main one.
 split:
-  method: spatial   # spatil | random
-  cell_size: 500 
+  method: spatial   # spatial | random
+  cell_size: 500    # m, grid in crs_metric, all buildings in a cell share a fold
   n_folds: 5
-  test_fraction: 0.2
   seed: 42
+  min_non_timber: 5 # warn if a fold has fewer non-timber buildings
 
 mapillary:
   search_radius_m: 30
