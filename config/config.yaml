@@ -114,6 +114,16 @@ finetune:
   jitter: 0.2                      # brightness, contrast and saturation
   seed: 42
 
+# Evaluation (D24). Intervals from bootstrap resampling of buildings, and of grid cells as a check.
+evaluate:
+  n_boot: 2000
+  seed: 7
+  ci: 0.95
+  comparisons:                     # planned in advance (D22, D23), a minus b on the same buildings
+    - [efficientnet_b0_384, efficientnet_b0_224]
+    - [efficientnet_b0_512, efficientnet_b0_224]
+    - [ft_efficientnet_b0_224, efficientnet_b0_224]
+
 mapillary:
   search_radius_m: 30
   max_images_per_building: 5
