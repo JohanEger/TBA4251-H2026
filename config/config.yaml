@@ -10,6 +10,7 @@ paths:
   models: "data/models"
   places365_categories: "config/places365_categories.txt"   # from CSAILVision/places365 (MIT)
   image_review: "annotations/image_review.csv"   # manual review, part of the method (in git)
+  label_check: "annotations/label_check.csv"     # blind label check, part of the method (in git)
   outputs: "outputs"
 
 #Projected coordinate reference system (CRS) for distances and grid cells. (ETRS89 / UTM zone 32N)
@@ -40,6 +41,14 @@ labels:
   uncladded_by_wall:
     timber: [15]                             # Lafteverk
     masonry: [20, 21, 22]                    # solid masonry, natural stone, brick
+
+# Blind label check (#21). Stratified sample of buildings with at least one kept image.
+label_check:
+  seed: 21
+  n_per_class:
+    timber: 40
+    render: 35
+    masonry: 25
 
 split:
   method: spatial   # spatil | random
