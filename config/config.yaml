@@ -59,6 +59,20 @@ split:
   seed: 42
   min_non_timber: 5 # warn if a fold has fewer non-timber buildings
 
+# Image embeddings from a frozen ImageNet CNN (D20). Preprocessing as for the torchvision
+# ImageNet weights, shorter side resized, then a centre crop.
+embeddings:
+  models: [efficientnet_b0]        # torchvision names, add resnet50 to compare
+  weights: IMAGENET1K_V1
+  resize: 256                      # shorter side, px
+  crop: 224                        # centre crop, middle 2/3 of a 4:3 image, half of a 16:9
+  interpolation: bicubic           # as for efficientnet_b0 weights (resnet50 uses bilinear)
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  batch_size: 16
+  flip: true                       # also embed the mirrored image (test-time augmentation)
+  image_file: "{image_id}.jpg"     # file name in paths.images
+
 mapillary:
   search_radius_m: 30
   max_images_per_building: 5
