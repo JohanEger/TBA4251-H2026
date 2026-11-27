@@ -59,23 +59,33 @@ split:
   seed: 42
   min_non_timber: 5 # warn if a fold has fewer non-timber buildings
 
-# Image embeddings from a frozen ImageNet CNN (D20). Preprocessing as for the torchvision
-# ImageNet weights, shorter side resized, then a centre crop.
+# Image embeddings from frozen ImageNet CNNs (D20, D22). Preprocessing is taken from the
+# torchvision weights of each model, with the centre crop set per run.
 embeddings:
-  models: [efficientnet_b0]        # torchvision names, add resnet50 to compare
   weights: IMAGENET1K_V1
-  resize: 256                      # shorter side, px
-  crop: 224                        # centre crop, middle 2/3 of a 4:3 image, half of a 16:9
-  interpolation: bicubic           # as for efficientnet_b0 weights (resnet50 uses bilinear)
-  mean: [0.485, 0.456, 0.406]
-  std: [0.229, 0.224, 0.225]
   batch_size: 16
   flip: true                       # also embed the mirrored image (test-time augmentation)
   image_file: "{image_id}.jpg"     # file name in paths.images
+  main: efficientnet_b0_224        # fixed before the comparison, the other runs check robustness
+  runs:                            # torchvision architecture and centre crop in px
+    - {arch: efficientnet_b0, crop: 224}
+    - {arch: efficientnet_b0, crop: 384}
+    - {arch: efficientnet_b0, crop: 512}
+    - {arch: shufflenet_v2_x1_0, crop: 224}
+    - {arch: mobilenet_v2, crop: 224}
+    - {arch: mobilenet_v3_large, crop: 224}
+    - {arch: resnet18, crop: 224}
+    - {arch: resnet34, crop: 224}
+    - {arch: resnet50, crop: 224}
+    - {arch: resnet101, crop: 224}
+    - {arch: resnet152, crop: 224}
+    - {arch: densenet121, crop: 224}
+    - {arch: densenet161, crop: 224}
+    - {arch: densenet201, crop: 224}
+    - {arch: regnet_y_1_6gf, crop: 224}
 
 # Classifier on the image embeddings (D21)
 train:
-  embedding: efficientnet_b0
   flip_mean: true                    # average the embeddings of the image and its mirror
   tasks:                             # task name -> label column in dataset.csv
     binary: binary
