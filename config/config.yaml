@@ -11,6 +11,7 @@ paths:
   places365_categories: "config/places365_categories.txt"   # from CSAILVision/places365 (MIT)
   image_review: "annotations/image_review.csv"   # manual review, part of the method (in git)
   label_check: "annotations/label_check.csv"     # blind label check, part of the method (in git)
+  upside_down: "annotations/upside_down.csv"     # thumbnails found upside down by hand (in git)
   outputs: "outputs"
 
 #Projected coordinate reference system (CRS) for distances and grid cells. (ETRS89 / UTM zone 32N)
