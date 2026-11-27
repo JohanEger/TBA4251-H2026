@@ -1,9 +1,11 @@
-"""Image orientation from Mapillary (EXIF orientation of the original upload).
+"""Upside-down thumbnails.
 
-Some images were taken with the camera upside down, and Mapillary's thumbnails are not
-rotated. The orientation is fetched once per image and stored, and images are turned
-upright when loaded. The files on disk are left as downloaded, so loading is safe to
-repeat.
+Some images were taken with the camera upside down. The Graph API gives the EXIF
+orientation of the original upload, but Mapillary has already turned most thumbnails
+upright, so the field cannot be used directly (365 of 1,557 images have orientation 3,
+while only a few thumbnails are upside down). It is used to pick candidates, which are
+checked by hand, and images marked upside down are turned when loaded. The files on
+disk are not changed.
 """
 
 from __future__ import annotations
@@ -67,3 +69,11 @@ def fetch_orientations(client, image_ids, cache_path: Path | str, save_every: in
         print(f"{failed} requests failed, run again to retry them")
     ids = [str(i) for i in image_ids]
     return cache[cache["image_id"].isin(ids)].reset_index(drop=True)
+
+def load_upside_down(path: Path | str) -> set[str]:
+    """IDs of images marked upside down in the manual check (empty if not done)."""
+    path = Path(path)
+    if not path.exists():
+        return set()
+    df = pd.read_csv(path, dtype={"image_id": str})
+    return set(df.loc[df["upside_down"].astype(str).str.lower() == "true", "image_id"])

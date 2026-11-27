@@ -62,3 +62,10 @@ def test_fetch_orientations_caches_and_retries_failures(tmp_path):
     out2 = fetch_orientations(client2, ["a", "b", "c", "d"], cache)
     assert client2.calls == ["c"]  # only the failed one is fetched again
     assert out2.set_index("image_id")["exif_orientation"].to_dict() == {"a": 3, "b": 1, "c": 6, "d": 1}
+
+def test_load_upside_down(tmp_path):
+    from facade.imagery.orientation import load_upside_down
+    assert load_upside_down(tmp_path / "missing.csv") == set()
+    f = tmp_path / "flags.csv"
+    pd.DataFrame({"image_id": ["1", "2", "3"], "upside_down": [True, False, True]}).to_csv(f, index=False)
+    assert load_upside_down(f) == {"1", "3"}
