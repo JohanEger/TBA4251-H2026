@@ -94,3 +94,11 @@ def test_project_config_has_train_settings():
     assert set(t["tasks"].values()) <= {"binary", "label"}
     assert set(t["splits"].values()) <= {"fold_spatial", "fold_random"}
     assert t["C"] and all(c > 0 for c in t["C"])
+
+def test_project_config_has_finetune_settings():
+    cfg = load_config()
+    ft = cfg["finetune"]
+    assert ft["task"] in cfg["train"]["tasks"]
+    assert set(ft["splits"]) <= set(cfg["train"]["splits"])
+    assert ft["epochs"] >= 1 and ft["trainable_blocks"] >= 1
+    assert 0 < ft["scale"][0] <= ft["scale"][1] <= 1

@@ -96,6 +96,24 @@ train:
   C: [0.0001, 0.001, 0.01, 0.1, 1, 10]   # inverse regularisation strength, chosen per test fold
   max_iter: 5000
 
+# Fine-tuning the last blocks of a pretrained CNN on CPU (D23). Settings fixed in advance,
+# not tuned on the folds.
+finetune:
+  arch: efficientnet_b0
+  weights: IMAGENET1K_V1
+  crop: 224
+  trainable_blocks: 2              # last stage and the final 1x1 conv of model.features
+  task: binary                     # name from train.tasks
+  splits: [spatial, random]        # names from train.splits
+  epochs: 8
+  lr_backbone: 0.0001              # trained feature blocks
+  lr_head: 0.001                   # classifier
+  weight_decay: 0.01
+  batch_size: 32
+  scale: [0.7, 1.0]                # random resized crop, share of the central square
+  jitter: 0.2                      # brightness, contrast and saturation
+  seed: 42
+
 mapillary:
   search_radius_m: 30
   max_images_per_building: 5
