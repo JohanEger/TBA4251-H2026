@@ -90,3 +90,38 @@ def panel_label(ax, label: str) -> None:
     ax.text(0.02, 0.98, label, transform=ax.transAxes, ha="left", va="top",
             fontsize=10, fontweight="bold",
             bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.9), zorder=7)
+
+def flow_chart(steps, side=None, width_cm: float = 16, row_cm: float = 1.5):
+    """Vertical flow chart of the method. `steps` are (title, detail, code) tuples, with the
+    code that does the step right-aligned in each box. `side` is an optional
+    (row, title, detail) box to the right that feeds into that row."""
+    from matplotlib.patches import FancyBboxPatch
+
+    n = len(steps)
+    fig, ax = plt.subplots(figsize=(width_cm / 2.54, n * row_cm / 2.54))
+    ax.set_xlim(0, 10.4)
+    ax.set_ylim(-n + 0.35, 0.65)
+    ax.set_axis_off()
+    x0, bw, bh = 0.05, 7.4, 0.74
+    box = dict(boxstyle="round,pad=0.02,rounding_size=0.08", linewidth=0.8)
+    main, accent = CLASS_COLORS["Tre"], CLASS_COLORS["Puss/sement"]
+    for k, (title, detail, code) in enumerate(steps):
+        y = -k
+        ax.add_patch(FancyBboxPatch((x0, y - bh / 2), bw, bh, facecolor="#eef3fb", edgecolor=main, **box))
+        ax.text(x0 + 0.15, y + 0.14, title, fontsize=7.5, fontweight="bold", va="center")
+        ax.text(x0 + 0.15, y - 0.16, detail, fontsize=6.5, va="center", color="#333333")
+        ax.text(x0 + bw - 0.12, y if "\n" in code else y + 0.14, code, fontsize=5.5, va="center",
+                ha="right", family="monospace", color="#666666", linespacing=1.3)
+        if k < n - 1:
+            ax.annotate("", xy=(x0 + bw / 2, y - 1 + bh / 2), xytext=(x0 + bw / 2, y - bh / 2),
+                        arrowprops=dict(arrowstyle="-|>", color="#555555", lw=0.8))
+    if side:
+        row, title, detail = side
+        sx, sw, y = 7.85, 2.5, -row + 1
+        ax.add_patch(FancyBboxPatch((sx, y - bh / 2), sw, bh, facecolor="#fdf0e8", edgecolor=accent, **box))
+        ax.text(sx + 0.12, y + 0.14, title, fontsize=7, fontweight="bold", va="center")
+        ax.text(sx + 0.12, y - 0.16, detail, fontsize=6, va="center", color="#333333")
+        ax.annotate("", xy=(x0 + bw + 0.03, -row), xytext=(sx + sw / 2, y - bh / 2),
+                    arrowprops=dict(arrowstyle="-|>", color=accent, lw=0.8,
+                                    connectionstyle="angle,angleA=-90,angleB=180,rad=0"))
+    return fig
