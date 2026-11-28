@@ -5,7 +5,7 @@ import time
 import pandas as pd
 
 from facade.config import load_config
-from facade.imagery.orientation import open_upright
+from facade.imagery.orientation import dataset_image_path, load_dataset_image
 from facade.model.embeddings import (build_backbone, embedding_meta, make_transform,
                                      preprocessing, run_name, torch_embedder, update_embeddings)
 
@@ -15,15 +15,11 @@ def main():
     e = cfg["embeddings"]
     ds = pd.read_csv(cfg.path("processed") / "dataset.csv", dtype={"image_id": str})
 
-    images = cfg.path("images")
-    files = {i: images / e["image_file"].format(image_id=i) for i in ds["image_id"]}
-    missing = [p for p in files.values() if not p.exists()]
+    missing = [p for p in (dataset_image_path(cfg, i) for i in ds["image_id"]) if not p.exists()]
     if missing:
         raise FileNotFoundError(f"{len(missing)} images missing, e.g. {missing[0]}")
     upside_down = dict(zip(ds["image_id"], ds["upside_down"].astype(bool)))
-
-    def load_image(i):
-        return open_upright(files[i], 3 if upside_down[i] else 1)
+    load_image = lambda i: load_dataset_image(cfg, i, upside_down[i])  # noqa: E731
 
     for run in e["runs"]:
         name = run_name(run)
