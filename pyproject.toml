@@ -17,6 +17,8 @@ dependencies = [
     "tqdm",
     "pillow",
 ]
+license = "MIT"
+license-files = ["LICENSE"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ipykernel", "matplotlib", "contextily", "pytest-cov"]
