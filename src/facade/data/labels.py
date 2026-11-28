@@ -60,7 +60,7 @@ class LabelMapper:
 def add_labels(gdf: gpd.GeoDataFrame, labels_cfg: Mapping[str, Any],
             facade_field: str, wall_field: str) -> gpd.GeoDataFrame:
     """Add parsed `facade_code`, `wall_code` and `label` columns (missing label = excluded)."""
-    
+
     mapper = LabelMapper(labels_cfg)
     out = gdf.copy()
     out["facade_code"] = out[facade_field].map(parse_code).astype("Int64")

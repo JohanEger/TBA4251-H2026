@@ -9,14 +9,15 @@ from facade.config import load_config
 from facade.model.embeddings import load_embeddings, run_name
 from facade.model.train import cross_validate, image_features, prediction_tables
 
+
 def main():
     cfg = load_config()
     t, e = cfg["train"], cfg["embeddings"]
-    B = cfg["sefrak"]["building_id_field"]
+    id_col = cfg["sefrak"]["building_id_field"]
     processed = cfg.path("processed")
 
-    ds = pd.read_csv(processed / "dataset.csv", dtype={"image_id": str, B: str})
-    groups = ds[B].to_numpy()
+    ds = pd.read_csv(processed / "dataset.csv", dtype={"image_id": str, id_col: str})
+    groups = ds[id_col].to_numpy()
     rows = []
     for run in e["runs"]:
         name = run_name(run)
@@ -28,7 +29,7 @@ def main():
                 start = time.perf_counter()
                 proba, classes, chosen = cross_validate(X, y, groups, ds[fold_col].to_numpy(),
                                                         t["C"], t["max_iter"])
-                images, buildings = prediction_tables(ds, B, target, fold_col, proba, classes, chosen)
+                images, buildings = prediction_tables(ds, id_col, target, fold_col, proba, classes, chosen)
                 stem = f"predictions_{name}_{task}_{split}"
                 images.to_csv(processed / f"{stem}_images.csv", index=False)
                 buildings.to_csv(processed / f"{stem}_buildings.csv", index=False)

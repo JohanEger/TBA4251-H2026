@@ -4,8 +4,15 @@ import pytest
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score
 
 from facade.config import load_config
-from facade.evaluate.metrics import (bootstrap_weights, confusion, encode, evaluate,
-                                     majority_predictions, paired_difference, scores)
+from facade.evaluate.metrics import (
+    bootstrap_weights,
+    confusion,
+    encode,
+    evaluate,
+    majority_predictions,
+    paired_difference,
+    scores,
+)
 
 CLASSES = ["masonry", "render", "timber"]
 

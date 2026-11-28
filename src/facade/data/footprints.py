@@ -13,6 +13,7 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
+
 def load_footprints(path: Path | str, layer: str, id_field: str, crs_metric: str) -> gpd.GeoDataFrame:
     """Building polygons with a building number, in 2D, one row per building.
 

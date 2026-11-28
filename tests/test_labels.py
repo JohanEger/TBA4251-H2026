@@ -2,9 +2,8 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import Point
 
-from facade.data.labels import (LabelMapper, add_labels, build_lookup,
-                                one_record_per_building, parse_code)
 from facade.config import load_config
+from facade.data.labels import LabelMapper, add_labels, build_lookup, one_record_per_building, parse_code
 
 LABELS = {
     "fasade": {

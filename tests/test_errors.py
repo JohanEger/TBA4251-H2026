@@ -1,9 +1,16 @@
-import numpy as np
 import pandas as pd
 import pytest
 
-from facade.evaluate.errors import (add_image_metadata, confident, error_rates, error_source,
-                                    label_check_table, prob_of_pred, to_binary, wilson)
+from facade.evaluate.errors import (
+    add_image_metadata,
+    confident,
+    error_rates,
+    error_source,
+    label_check_table,
+    prob_of_pred,
+    to_binary,
+    wilson,
+)
 
 B = "bygningsnummer"
 

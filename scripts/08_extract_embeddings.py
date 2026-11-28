@@ -6,8 +6,15 @@ import pandas as pd
 
 from facade.config import load_config
 from facade.imagery.orientation import dataset_image_path, load_dataset_image
-from facade.model.embeddings import (build_backbone, embedding_meta, make_transform,
-                                     preprocessing, run_name, torch_embedder, update_embeddings)
+from facade.model.embeddings import (
+    build_backbone,
+    embedding_meta,
+    make_transform,
+    preprocessing,
+    run_name,
+    torch_embedder,
+    update_embeddings,
+)
 
 
 def main():

@@ -13,6 +13,7 @@ from pathlib import Path
 import geopandas as gpd
 from shapely.geometry.base import BaseGeometry
 
+
 def load_aoi(aoi_path: Path | str) -> BaseGeometry:
     """AOI as a single (multi)polygon in WGS84. Multiple features are merged."""
     gdf = gpd.read_file(aoi_path)

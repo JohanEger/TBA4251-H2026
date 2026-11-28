@@ -4,10 +4,19 @@ import pytest
 from pyproj import Geod, Transformer
 
 from facade.config import load_config
-from facade.imagery.selection import (add_view_geometry, angle_difference, camera_heading,
-                                      grid_bearing, limit_per_building, meridian_convergence,
-                                      one_per_sequence, prepare_candidates, rank,
-                                      select_images, settings_from_config)
+from facade.imagery.selection import (
+    add_view_geometry,
+    angle_difference,
+    camera_heading,
+    grid_bearing,
+    limit_per_building,
+    meridian_convergence,
+    one_per_sequence,
+    prepare_candidates,
+    rank,
+    select_images,
+    settings_from_config,
+)
 
 CRS = "EPSG:25832"
 B = "bygningsnummer"

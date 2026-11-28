@@ -24,6 +24,7 @@ import pandas as pd
 import shapely
 from pyproj import Proj, Transformer
 
+
 def grid_bearing(dx, dy):
     """Bearing clockwise from grid north (0-360) of the vector (dx, dy)."""
     return np.degrees(np.arctan2(dx, dy)) % 360
@@ -283,7 +284,7 @@ def select_images(df: pd.DataFrame, building: str, *, camera_types, min_distance
     `return_ranked=True`, also returns every image that passed the filters and
     sequence thinning, ranked but not limited, so later steps (#19) can fall back
     to the next image when a selected one turns out to be unusable. With `hit_column`
-    (footprint method, D14), only rows whose line of sight hits the image's own 
+    (footprint method, D14), only rows whose line of sight hits the image's own
     building first (value "target") are kept.
     """
     steps = []

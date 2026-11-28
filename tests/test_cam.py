@@ -6,6 +6,7 @@ from sklearn.preprocessing import StandardScaler
 
 from facade.evaluate.cam import class_activation_map, linear_weights, normalise
 
+
 def fitted(seed=0, k=6):
     rng = np.random.default_rng(seed)
     X = rng.normal(3, 2, (80, k))
@@ -21,12 +22,12 @@ def test_linear_weights_reproduce_decision_function():
 def test_map_mean_plus_bias_is_decision_function():
     model, rng = fitted()
     w, b = linear_weights(model)
-    A = rng.random((6, 7, 7))                                     # feature maps (k, h, w)
-    pooled = A.mean(axis=(1, 2))
-    cam = class_activation_map(A, w)
+    fmaps = rng.random((6, 7, 7))                                 # feature maps (k, h, w)
+    pooled = fmaps.mean(axis=(1, 2))
+    cam = class_activation_map(fmaps, w)
     assert cam.shape == (7, 7)
     assert cam.mean() + b == pytest.approx(model.decision_function(pooled[None])[0])
-    assert class_activation_map(A, w, sign=-1) == pytest.approx(-cam)
+    assert class_activation_map(fmaps, w, sign=-1) == pytest.approx(-cam)
 
 def test_normalise():
     out = normalise(np.array([[-1.0, 0.5], [2.0, 0.0]]))

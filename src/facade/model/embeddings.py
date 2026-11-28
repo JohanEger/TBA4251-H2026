@@ -10,6 +10,7 @@ from typing import Callable, Iterable
 import numpy as np
 from PIL import Image, ImageOps
 
+
 def run_name(run: dict) -> str:
     """Name of an embedding run, e.g. efficientnet_b0_224."""
     return f"{run['arch']}_{run['crop']}"
