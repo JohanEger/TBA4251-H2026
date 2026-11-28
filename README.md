@@ -2,65 +2,75 @@
 
 ![Tests](https://github.com/JohanEger/TBA4251-H2026/actions/workflows/tests.yml/badge.svg)
 
-Predicting exterior wall material for buildings in Trondheim
-from street-level imagery, using SEFRAK facade cladding (`fasade`, rubrikk 20) as labels.
-Methodologically follows Sun et al. (2025).
+Predicting the exterior wall material of buildings in Trondheim from street-level images, with SEFRAK facade cladding (`fasade`, rubrikk 20) as labels. The method follows Sun et al. (2025), with frozen ImageNet CNNs and logistic regression, and is evaluated with spatially blocked cross-validation. The main task is timber against non-timber, and timber, render and masonry is a secondary task.
 
-## Setup
+## Results in brief
 
-Requires Python 3.10 or newer.
+- Timber against non-timber reaches a macro F1 of 0.80 (95% interval 0.76 to 0.84) over 490 buildings under a spatially blocked split, against 0.43 for always predicting timber.
+- A random split overestimates macro F1 by 0.05 in the binary task and 0.11 in the three-class task, and scores higher for all 15 models tried.
+- A blind check of 100 buildings found that the 1975–95 SEFRAK labels match today's facade for 89 of 96 buildings that could be judged.
+
+## Quick start
+
+Requires Python 3.10 or newer. The results were produced with Python 3.13.11 on Windows, CPU only.
 
 ```bash
 python -m venv .venv
 .venv\Scripts\activate          # Windows
 # source .venv/bin/activate     # macOS/Linux
-pip install -e ".[dev]"
-cp .env.example .env            # add your API tokens, never commit .env
+pip install -e ".[dev,ml]"      # ml = torch and torchvision, needed from script 05 on
+cp .env.example .env            # add MAPILLARY_TOKEN, never commit .env
+pytest                          # 230 tests, about 10 seconds
 ```
 
-## Data
+`requirements-lock.txt` lists the exact package versions used for the results. All settings are in `config/config.yaml`.
 
-| Source | How to get it | Licence | Where it goes |
-|---|---|---|---|
-| SEFRAK buildings | Riksantikvaren's OGC API (https://api.ra.no/KulturminnerSEFRAKbygninger) | NLOD | `data/raw/sefrak.geojson` |
-| Street-level images | Mapillary API | CC-BY-SA 4.0 | `data/raw/images/` |
-| Building footprints (FKB-Bygning*) | Geonorge, Trondheim (5001), FGDB in EUREF89 UTM 32, via a Norge digitalt party | Norge digitalt | `data/raw/fkb_bygning/` (see `paths.fkb_bygning`) |
-| Scene classifier (Places365 ResNet50) | Downloaded automatically by `scripts/05_filter_images.py`, category list in `config/places365_categories.txt` | MIT (CSAILVision/places365) | `data/models/` |
+The pipeline runs as numbered scripts, from fetching SEFRAK (`00_fetch_sefrak.py`) to evaluation (`11_evaluate.py`). It needs FKB-Bygning, which cannot be shared, and the Mapillary images, which are downloaded again with a token. See the documentation below before running it.
 
-The study area is a polygon in `config/aoi_trondheim.geojson`. Paths, field names
-and the class mapping are set in `config/config.yaml`.
+## Documentation
 
-*FKB-Bygning is not openly available and is not included in the repository. It is used to select images that show the facade from the front (D14). Without it, set `selection.method: point` in `config/config.yaml` to use the point-based selection (D13)
+| Document | Content |
+|---|---|
+| [`docs/pipeline.md`](docs/pipeline.md) | Every script in order with what it writes, run times, manual judgements and notebooks |
+| [`docs/data.md`](docs/data.md) | Data sources, how to get them and their licences, FKB-Bygning and the Mapillary images |
+| [`docs/figures.md`](docs/figures.md) | Which notebook makes each figure in the report |
+| [`docs/decisions.md`](docs/decisions.md) | The methodological choices (D1–D25) with alternatives and reasons |
+| [`tests/README.md`](tests/README.md) | What each test file checks |
 
-## Running
+## Repository layout
 
-```bash
-python scripts/00_fetch_sefrak.py           # download SEFRAK buildings inside the AOI
-python scripts/00_fetch_sefrak.py --list    # list collections offered by the API
-python scripts/01_label_sefrak.py           # assign material classes, save data/interim/sefrak_labelled.gpkg
-python scripts/02_image_coverage.py          # find Mapillary images near each building (cached)
+```text
+annotations/      manual judgements, part of the method (in git)
+config/           config.yaml, study area, Places365 categories
+data/             raw / interim / processed data (git-ignored except .gitkeep)
+docs/             pipeline, data, figures and decision log
+notebooks/        exploration and presentation of results, no core logic
+outputs/          tables and figures written by scripts and notebooks (git-ignored)
+scripts/          numbered entry points for each pipeline step (00–11)
+src/facade/       package code
+  config.py         loads config.yaml and .env
+  aoi.py            study area polygon and bounding box
+  viz.py            map style, class colours, scale bar, north arrow, flow chart
+  data/             OGC API client, SEFRAK loading, label mapping, footprints, dataset table
+  imagery/          Mapillary client, image selection, download, quality, scene filter, review, orientation
+  model/            embeddings from frozen CNNs, logistic regression with cross-validation, fine-tuning
+  evaluate/         attrition, label check, folds, metrics with bootstrap, error analysis, class activation maps
+tests/            unit tests, one file per module
 ```
 
 ## Testing
 
 ```bash
 pytest
+pytest --cov=facade --cov-report=term-missing   # with coverage
 ```
 
-Tests run automatically on GitHub Actions for every pull request and every push to `main`, on Python 3.12 and 3.13. Tests use no network access and no API tokens, and do not depend on files in `data/`.
+The tests cover 92% of the package and use no network access, no API tokens and no files in `data/`. Many compare against a known answer, such as bearings against geodesic azimuths and metrics against scikit-learn. They run on GitHub Actions for every pull request and every push to `main`, on Python 3.10 to 3.13.
 
-## Repository layout
+## Licence
 
-```md
-config/         configuration (YAML)
-data/           raw / interim / processed data (git-ignored except .gitkeep)
-notebooks/      exploration and result presentation only, no core logic
-scripts/        numbered entry points for each pipeline step
-src/facade/     package code
-  config.py       loads config.yaml and .env
-  data/           SEFRAK loading and label mapping
-  imagery/        image source clients (Mapillary)
-  evaluate/       train/test splits and metrics
-tests/          unit tests
-outputs/        figures and tables produced by scripts (git-ignored)
-```
+The code and the manual judgements are released under the MIT licence (see [`LICENSE`](LICENSE)). The data keeps its own licences, listed in [`docs/data.md`](docs/data.md).
+
+## Reference
+
+Sun, K., Li, Q., Liu, Q., et al. (2025). Urban fabric decoded: High-precision building material identification via deep learning and remote sensing. *Environmental Science and Ecotechnology*, 24, 100538.
