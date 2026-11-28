@@ -4,7 +4,7 @@ import pytest
 import requests
 from PIL import Image
 
-from facade.imagery.orientation import apply_orientation, fetch_orientations, open_upright
+from facade.imagery.orientation import apply_orientation, fetch_orientations, open_upright, dataset_image_path, load_dataset_image
 
 
 def marker_image():
@@ -69,3 +69,24 @@ def test_load_upside_down(tmp_path):
     f = tmp_path / "flags.csv"
     pd.DataFrame({"image_id": ["1", "2", "3"], "upside_down": [True, False, True]}).to_csv(f, index=False)
     assert load_upside_down(f) == {"1", "3"}
+
+class FakeConfig(dict):
+    def __init__(self, images):
+        super().__init__({"embeddings": {"image_file": "{image_id}.png"}})
+        self.images = images
+
+    def path(self, key):
+        assert key == "images"
+        return self.images
+
+def test_load_dataset_image_rotates_upside_down(tmp_path):
+    a = np.zeros((2, 4, 3), dtype=np.uint8)
+    a[0, 0] = [255, 0, 0]                                   # red top-left pixel
+    Image.fromarray(a).save(tmp_path / "123.png")
+    cfg = FakeConfig(tmp_path)
+
+    assert dataset_image_path(cfg, "123") == tmp_path / "123.png"
+    upright = np.asarray(load_dataset_image(cfg, "123"))
+    flipped = np.asarray(load_dataset_image(cfg, "123", upside_down=True))
+    np.testing.assert_array_equal(upright, a)
+    np.testing.assert_array_equal(flipped, np.rot90(a, 2))  # red pixel now bottom-right

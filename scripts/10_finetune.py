@@ -10,7 +10,7 @@ import pandas as pd
 from sklearn.metrics import f1_score
 
 from facade.config import load_config
-from facade.imagery.orientation import open_upright
+from facade.imagery.orientation import load_dataset_image
 from facade.model.embeddings import preprocessing
 from facade.model.finetune import build_finetune_model, cross_validate_finetune, make_transforms, preload
 from facade.model.train import prediction_tables
@@ -27,12 +27,8 @@ def main():
     processed, outputs = cfg.path("processed"), cfg.path("outputs")
     ds = pd.read_csv(processed / "dataset.csv", dtype={"image_id": str, B: str})
 
-    images_dir = cfg.path("images")
-    image_file = cfg["embeddings"]["image_file"]
     upside_down = dict(zip(ds["image_id"], ds["upside_down"].astype(bool)))
-
-    def load_image(i):
-        return open_upright(images_dir / image_file.format(image_id=i), 3 if upside_down[i] else 1)
+    load_image = lambda i: load_dataset_image(cfg, i, upside_down[i])
 
     prep = preprocessing(ft["arch"], ft["weights"], ft["crop"])
     start = time.perf_counter()
