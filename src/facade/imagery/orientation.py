@@ -77,3 +77,13 @@ def load_upside_down(path: Path | str) -> set[str]:
         return set()
     df = pd.read_csv(path, dtype={"image_id": str})
     return set(df.loc[df["upside_down"].astype(str).str.lower() == "true", "image_id"])
+
+def dataset_image_path(cfg, image_id: str) -> Path:
+    """Path of a downloaded dataset image, from `paths.images` and `embeddings.image_file`."""
+    return cfg.path("images") / cfg["embeddings"]["image_file"].format(image_id=image_id)
+
+
+def load_dataset_image(cfg, image_id: str, upside_down: bool = False) -> Image.Image:
+    """A downloaded dataset image as upright RGB. `upside_down` marks images found upside
+    down by hand, which are rotated 180°."""
+    return open_upright(dataset_image_path(cfg, image_id), 3 if upside_down else 1)
