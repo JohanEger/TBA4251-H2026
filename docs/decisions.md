@@ -3,6 +3,14 @@
 Choices that affect the method, data or results, with the alternatives considered
 and the reason for the choice. Newest last.
 
+## D0 Python as programming language
+
+- **Date:** 2026-11-29
+- **Related:** project plan
+- **Decision:** The program is written in Python, as a package in `src/facade/` with numbered scripts as entry points, notebooks for exploration and presentation, and tests with pytest.
+- **Alternatives:** R, which has strong spatial and statistical packages but few pretrained CNNs and little support for running them. MATLAB, which has image processing and deep learning toolboxes but is licensed and closed. A compiled language such as C++ or Java, which is faster but has no comparable libraries for geodata and machine learning.
+- **Reason:** Every step of the method has a mature open source library in Python. Geodata is read, reprojected and analysed with geopandas, shapely and pyproj, including the line of sight to building footprints and the grid for the spatial folds. PyTorch and torchvision provide the pretrained CNNs that Sun et al. (2025) compared, and the Places365 weights are released for PyTorch. scikit-learn provides the logistic regression and reference implementations of the metrics, which the tests compare against. Jupyter notebooks keep exploration and figures next to the code that makes them. Sun et al. also used Python and PyTorch, which makes the methods easier to compare. Speed is not a limitation, since the heavy computation runs in compiled libraries and the embeddings are computed once and cached. Author is more familiar with Python compared to the alternatives.
+
 ## D1 Follow Sun et al. (2025) rather than Wang (2026)
 
 - **Date:** 2026-11-12
