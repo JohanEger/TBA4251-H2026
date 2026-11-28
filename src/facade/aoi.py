@@ -3,7 +3,7 @@
 The study area is defined once, as a polygon in GeoJSON format (config/aoi_trondheim.geojson).
 Everything else is derived from it:
     - the bounding box used for API queries.
-    -clipping, so fearures outside the AOI are removed from the data.
+    - clipping, so features outside the AOI are removed from the data.
 """
 
 from __future__ import annotations
