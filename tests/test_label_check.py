@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from facade.evaluate.label_check import clear, disagreement, draw_sample, load_check, parse_material, record, wilson
+from facade.evaluate.label_check import clear, disagreement, draw_sample, load_check, parse_material, record
 
 
 def buildings():
@@ -44,12 +44,6 @@ def test_record_and_clear(tmp_path):
     clear(path, first)
     row = load_check(path).set_index("bygningsnummer").loc[first]
     assert row["visible"] == "" and row["reviewed_at"] == ""
-
-
-def test_wilson():
-    p, lo, hi = wilson(5, 50)
-    assert p == pytest.approx(0.1)
-    assert lo == pytest.approx(0.0435, abs=1e-3) and hi == pytest.approx(0.2136, abs=1e-3)
 
 
 def test_disagreement_per_class_and_weighted():

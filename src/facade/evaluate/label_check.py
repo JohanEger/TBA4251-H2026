@@ -14,6 +14,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from facade.evaluate.metrics import wilson
+
 MATERIALS = {"t": "timber", "r": "render", "m": "masonry", "o": "other", "c": "cannot_tell"}
 COLUMNS = ["bygningsnummer", "label", "visible", "note", "reviewed_at"]
 
@@ -69,16 +71,6 @@ def clear(path: Path | str, building_id: str) -> None:
     df.to_csv(path, index=False)
 
 
-def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float, float]:
-    """Share and 95% Wilson interval."""
-    if n == 0:
-        return np.nan, np.nan, np.nan
-    p = k / n
-    centre = (p + z ** 2 / (2 * n)) / (1 + z ** 2 / n)
-    half = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / (1 + z ** 2 / n)
-    return p, centre - half, centre + half
-
-
 def disagreement(check: pd.DataFrame, population: pd.Series | None = None) -> pd.DataFrame:
     """Disagreement rate per class among buildings where the material could be judged.
 
@@ -90,7 +82,8 @@ def disagreement(check: pd.DataFrame, population: pd.Series | None = None) -> pd
     rows = {}
     for label, g in judged.groupby("label"):
         k, n = int((g["visible"] != label).sum()), len(g)
-        p, lo, hi = wilson(k, n)
+        p = k / n
+        lo, hi = wilson(k, n)
         rows[label] = {"judged": n, "cannot tell": int(((check["label"] == label)
                                                          & (check["visible"] == "cannot_tell")).sum()),
                        "disagree": k, "rate": p, "low": lo, "high": hi}

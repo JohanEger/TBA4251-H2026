@@ -5,6 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from facade.evaluate.metrics import wilson
+
 BINARY = {"timber": "timber", "render": "non-timber", "masonry": "non-timber"}
 META_COLUMNS = ["camera_type", "distance_m", "angle_deg", "captured", "username", "image_url",
                 "building_score"]
@@ -12,15 +14,6 @@ META_COLUMNS = ["camera_type", "distance_m", "angle_deg", "captured", "username"
 def to_binary(labels: pd.Series) -> pd.Series:
     """Timber or non-timber, and missing for anything else (cannot_tell, other)."""
     return labels.map(BINARY)
-
-def wilson(k, n, z: float = 1.96) -> tuple[np.ndarray, np.ndarray]:
-    """Wilson score interval for a proportion k / n."""
-    k, n = np.asarray(k, dtype=float), np.asarray(n, dtype=float)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        p = k / n
-        centre = (p + z**2 / (2 * n)) / (1 + z**2 / n)
-        half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
-    return centre - half, centre + half
 
 def error_rates(df: pd.DataFrame, by: str, wrong: str = "wrong") -> pd.DataFrame:
     """Number of rows, errors, error rate and Wilson 95% interval per group."""
