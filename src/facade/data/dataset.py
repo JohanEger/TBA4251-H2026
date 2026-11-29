@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 
-CLASSES = ["timber", "render", "masonry"]
+from facade.data.labels import BINARY, CLASSES
+
 
 def as_id(s: pd.Series) -> pd.Series:
     """IDs as strings, without a trailing .0 if they were read as numbers."""
@@ -41,6 +41,6 @@ def build_dataset(images: pd.DataFrame, buildings: gpd.GeoDataFrame, upside_down
         examples = ds.loc[missing, building].unique()[:5].tolist()
         raise ValueError(f"{missing.sum()} images have no building coordinates, e.g. {examples}")
 
-    ds["binary"] = np.where(ds["label"].eq("timber"), "timber", "non-timber")
+    ds["binary"] = ds["label"].map(BINARY)
     ds["upside_down"] = ds["image_id"].isin({str(i) for i in upside_down})
     return ds[["image_id", building, "label", "binary", "upside_down", "x", "y"]]

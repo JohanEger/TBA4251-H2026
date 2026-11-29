@@ -5,9 +5,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from facade.data.labels import BINARY
 from facade.evaluate.metrics import wilson
 
-BINARY = {"timber": "timber", "render": "non-timber", "masonry": "non-timber"}
 META_COLUMNS = ["camera_type", "distance_m", "angle_deg", "captured", "username", "image_url",
                 "building_score"]
 

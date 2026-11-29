@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-CLASSES = ["timber", "render", "masonry"]
+from facade.data.labels import CLASSES
 
 
 def step_counts(df: pd.DataFrame, building: str, has_images: bool) -> dict:
