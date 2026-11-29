@@ -1,4 +1,20 @@
-"""Train classifiers on the embeddings of every run with cross-validation over spatial and random folds."""
+"""Train classifiers on the embeddings of every run with cross-validation over spatial and random folds.
+
+Fits logistic regression with nested cross-validation (D21) for every embedding run,
+task and split in config.yaml, and saves the out-of-fold predictions.
+
+Inputs:
+  data/processed/dataset.csv              labels, building IDs and folds, from script 07
+  data/processed/embeddings_<run>.npz     features per image, from script 08
+
+Outputs:
+  data/processed/predictions_<run>_<task>_<split>_images.csv     out-of-fold predictions per image
+  data/processed/predictions_<run>_<task>_<split>_buildings.csv  mean probability per building
+  outputs/model_comparison.csv            macro F1, chosen C and run time per run, task and split
+
+Usage:
+  python scripts/09_train.py
+"""
 
 import time
 

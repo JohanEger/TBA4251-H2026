@@ -1,4 +1,21 @@
-"""Build the image dataset with labels and cross-validation folds."""
+"""Build the image dataset with labels and cross-validation folds.
+
+Joins the kept images with the labelled SEFRAK buildings, adds the binary label (D18),
+the upside-down flag and building coordinates, and assigns spatial and random folds
+(D19). Warns if a fold has too few non-timber buildings.
+
+Inputs:
+  data/interim/filtered_images.csv    kept images, from script 05
+  data/interim/sefrak_labelled.gpkg   labelled buildings, from script 01
+  annotations/upside_down.csv         images found upside down by hand
+
+Outputs:
+  data/processed/dataset.csv          one row per image with label, folds and coordinates
+  outputs/folds.csv                   buildings per class and fold, for each split
+
+Usage:
+  python scripts/07_build_dataset.py
+"""
 
 import geopandas as gpd
 import pandas as pd

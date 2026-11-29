@@ -1,4 +1,19 @@
-"""Extract image embeddings with frozen ImageNet CNNs for every image in the dataset."""
+"""Extract image embeddings with frozen ImageNet CNNs for every image in the dataset.
+
+Runs every backbone and crop size in `embeddings.runs` (D20, D22). Embeddings are cached,
+so a second run computes only images that are new or whose settings changed. Pretrained
+weights are downloaded by torchvision on first use.
+
+Inputs:
+  data/processed/dataset.csv              images and upside-down flags, from script 07
+  data/raw/images/<image_id>.jpg          downloaded images, from script 04
+
+Outputs:
+  data/processed/embeddings_<run>.npz     features per image, e.g. embeddings_efficientnet_b0_224.npz
+
+Usage:
+  python scripts/08_extract_embeddings.py
+"""
 
 import time
 

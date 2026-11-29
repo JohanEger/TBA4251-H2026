@@ -1,4 +1,20 @@
-"""Evaluate all out-of-fold predictions with bootstrap intervals, and the planned comparisons."""
+"""Evaluate all out-of-fold predictions with bootstrap intervals, and the planned comparisons.
+
+Computes macro F1, balanced accuracy and accuracy with bootstrap intervals over buildings
+and grid cells (D24) for every run, task and split that has predictions, plus a majority
+baseline. Paired differences compare random against spatial folds and the run pairs in
+`evaluate.comparisons`. Prints the main results.
+
+Inputs:
+  data/processed/predictions_<run>_<task>_<split>_<level>.csv   from scripts 09 and 10
+
+Outputs:
+  outputs/metrics.csv                     metrics with intervals per run, task, split, level and unit
+  outputs/differences.csv                 paired differences with intervals
+
+Usage:
+  python scripts/11_evaluate.py
+"""
 
 import itertools
 

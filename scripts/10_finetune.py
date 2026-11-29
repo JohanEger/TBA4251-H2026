@@ -1,6 +1,22 @@
 """Fine-tune the last blocks of a pretrained CNN with cross-validation over the same folds.
 
-Use --folds 0 to time a single fold. Nothing is saved then.
+Trains the backbone in `finetune:` in config.yaml (D23) on the same folds as script 09,
+and saves the out-of-fold predictions in the same format, so script 11 evaluates them
+like the other runs. Pretrained weights are downloaded by torchvision on first use.
+
+Inputs:
+  data/processed/dataset.csv              labels, building IDs and folds, from script 07
+  data/raw/images/<image_id>.jpg          downloaded images, from script 04
+
+Outputs:
+  data/processed/predictions_ft_<arch>_<crop>_<task>_<split>_images.csv     per image
+  data/processed/predictions_ft_<arch>_<crop>_<task>_<split>_buildings.csv  per building
+  outputs/finetune_log_ft_<arch>_<crop>.csv   training loss and time per split, fold and epoch
+
+Usage:
+  python scripts/10_finetune.py                    # all splits in finetune.splits
+  python scripts/10_finetune.py --splits spatial   # only these splits
+  python scripts/10_finetune.py --folds 0          # only these test folds, to time a run; nothing is saved
 """
 
 import argparse
