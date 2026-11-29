@@ -35,7 +35,7 @@ from facade.model.train import prediction_path, prediction_tables
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Fine-tune a pretrained CNN with cross-validation over the folds.")
     parser.add_argument("--splits", nargs="*", help="split names, default from config")
     parser.add_argument("--folds", nargs="*", type=int, help="only these test folds, nothing is saved")
     args = parser.parse_args()
