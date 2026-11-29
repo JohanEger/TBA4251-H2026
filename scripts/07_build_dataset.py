@@ -30,28 +30,28 @@ from facade.imagery.orientation import load_upside_down
 
 def main():
     cfg = load_config()
-    id_col = cfg["sefrak"]["building_id_field"]
+    building = cfg["sefrak"]["building_id_field"]
     s = cfg["split"]
     interim = cfg.path("interim")
 
-    images = pd.read_csv(interim / "filtered_images.csv", dtype={"image_id": str, id_col: str})
+    images = pd.read_csv(interim / "filtered_images.csv", dtype={"image_id": str, building: str})
     buildings = gpd.read_file(interim / "sefrak_labelled.gpkg")
     ds = build_dataset(images, buildings, load_upside_down(cfg.path("upside_down")),
-                       cfg["crs_metric"], id_col)
-    ds = add_folds(ds, id_col, s["n_folds"], s["cell_size"], s["seed"])
-    for w in check_folds(ds, id_col, s["min_non_timber"]):
+                       cfg["crs_metric"], building)
+    ds = add_folds(ds, building, s["n_folds"], s["cell_size"], s["seed"])
+    for w in check_folds(ds, building, s["min_non_timber"]):
         print("Warning:", w)
 
     processed = cfg.path("processed")
     processed.mkdir(parents=True, exist_ok=True)
     ds.to_csv(processed / "dataset.csv", index=False)
 
-    summary = pd.concat({c: fold_summary(ds, id_col, c) for c in FOLD_COLUMNS}, names=["split", "fold"])
+    summary = pd.concat({c: fold_summary(ds, building, c) for c in FOLD_COLUMNS}, names=["split", "fold"])
     outputs = cfg.path("outputs")
     outputs.mkdir(parents=True, exist_ok=True)
     summary.to_csv(outputs / "folds.csv")
 
-    print(f"{len(ds)} images, {ds[id_col].nunique()} buildings, {ds['cell'].nunique()} cells, "
+    print(f"{len(ds)} images, {ds[building].nunique()} buildings, {ds['cell'].nunique()} cells, "
           f"{ds['upside_down'].sum()} upside down")
     print(summary.to_string())
 
