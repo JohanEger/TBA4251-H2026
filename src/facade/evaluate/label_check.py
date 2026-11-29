@@ -1,4 +1,4 @@
-"""Blind check of SEFRAK labels against the facades visible in the images (#21).
+"""Blind check of SEFRAK labels against the facades visible in the images (D17).
 
 A stratified sample of buildings is drawn once and saved. For each building, all kept
 images are shown without the label, and the reviewer records the material they see.

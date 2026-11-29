@@ -1,4 +1,4 @@
-"""Attrition through M2: buildings and images left after each step, per class (#22)."""
+"""Attrition through M2: buildings and images left after each step, per class."""
 
 from __future__ import annotations
 

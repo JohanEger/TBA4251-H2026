@@ -1,4 +1,4 @@
-"""Download the selected images with fallback to the next-ranked image (#19)."""
+"""Download the selected images with fallback to the next-ranked image."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Select the Mapillary images that show each building's facade best (#18, #26).
+"""Select the Mapillary images that show each building's facade best (D13, D14).
 
 Sun et al. (2025) place the camera on the line of sight perpendicular to the
 building and request an image with that heading. Mapillary cannot render an image
@@ -280,9 +280,9 @@ def select_images(df: pd.DataFrame, building: str, *, camera_types, min_distance
     """Apply all selection steps to candidates that already have view geometry.
 
     Returns the selected images (with `rank` 1..n per building) and an attrition
-    table with images and buildings left after each step (input to #22). With
+    table with images and buildings left after each step (input to the attrition summary). With
     `return_ranked=True`, also returns every image that passed the filters and
-    sequence thinning, ranked but not limited, so later steps (#19) can fall back
+    sequence thinning, ranked but not limited, so the download step can fall back
     to the next image when a selected one turns out to be unusable. With `hit_column`
     (footprint method, D14), only rows whose line of sight hits the image's own
     building first (value "target") are kept.

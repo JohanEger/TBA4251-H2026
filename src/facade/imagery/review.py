@@ -1,4 +1,4 @@
-"""Manual review of whether each image shows a facade (#28).
+"""Manual review of whether each image shows a facade (D16).
 
 Images are shown in pages of numbered thumbnails, grouped by building. The reviewer
 types the numbers of the images that do NOT show the facade clearly enough to judge

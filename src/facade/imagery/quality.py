@@ -1,4 +1,4 @@
-"""Simple checks for faulty images (#19).
+"""Simple checks for faulty images.
 
 Some Mapillary images are completely black or a single flat colour. They are found
 from the grey values of the downloaded image, since no API field reveals them.

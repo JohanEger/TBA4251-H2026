@@ -1,4 +1,4 @@
-"""Scene filter with a Places365 classifier (#20, Sun et al. 2025 section S2).
+"""Scene filter with a Places365 classifier (D15, Sun et al. 2025 section S2).
 
 Each image is classified into the 365 Places365 scene categories. The probabilities of
 the building-related categories (listed in config.yaml) are summed, and the image is
