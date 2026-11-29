@@ -1,4 +1,22 @@
-"""Train classifiers on the embeddings of every run with cross-validation over spatial and random folds."""
+"""Train classifiers on the embeddings of every run with cross-validation over spatial and random folds.
+
+Fits logistic regression with nested cross-validation (D21) for every embedding run,
+task and split in config.yaml, and saves the out-of-fold predictions.
+
+Inputs:
+  data/processed/dataset.csv              labels, building IDs and folds, from script 07
+  data/processed/embeddings_<run>.npz     features per image, from script 08
+
+Outputs:
+  data/processed/predictions_<run>_<task>_<split>_images.csv     out-of-fold predictions per image
+  data/processed/predictions_<run>_<task>_<split>_buildings.csv  mean probability per building
+  outputs/model_comparison.csv            macro F1, chosen C and run time per run, task and split
+
+Usage:
+  python scripts/09_train.py
+"""
+
+from __future__ import annotations
 
 import time
 
@@ -13,11 +31,11 @@ from facade.model.train import cross_validate, image_features, prediction_path, 
 def main():
     cfg = load_config()
     t, e = cfg["train"], cfg["embeddings"]
-    id_col = cfg["sefrak"]["building_id_field"]
+    building = cfg["sefrak"]["building_id_field"]
     processed = cfg.path("processed")
 
-    ds = pd.read_csv(processed / "dataset.csv", dtype={"image_id": str, id_col: str})
-    groups = ds[id_col].to_numpy()
+    ds = pd.read_csv(processed / "dataset.csv", dtype={"image_id": str, building: str})
+    groups = ds[building].to_numpy()
     rows = []
     for run in e["runs"]:
         name = run_name(run)
@@ -29,7 +47,7 @@ def main():
                 start = time.perf_counter()
                 proba, classes, chosen = cross_validate(X, y, groups, ds[fold_col].to_numpy(),
                                                         t["C"], t["max_iter"])
-                images, buildings = prediction_tables(ds, id_col, target, fold_col, proba, classes, chosen)
+                images, buildings = prediction_tables(ds, building, target, fold_col, proba, classes, chosen)
                 images.to_csv(prediction_path(processed, name, task, split, "images"), index=False)
                 buildings.to_csv(prediction_path(processed, name, task, split, "buildings"), index=False)
                 rows.append({"run": name, "arch": run["arch"], "crop": run["crop"],

@@ -1,4 +1,22 @@
-"""Evaluate all out-of-fold predictions with bootstrap intervals, and the planned comparisons."""
+"""Evaluate all out-of-fold predictions with bootstrap intervals, and the planned comparisons.
+
+Computes macro F1, balanced accuracy and accuracy with bootstrap intervals over buildings
+and grid cells (D24) for every run, task and split that has predictions, plus a majority
+baseline. Paired differences compare random against spatial folds and the run pairs in
+`evaluate.comparisons`. Prints the main results.
+
+Inputs:
+  data/processed/predictions_<run>_<task>_<split>_<level>.csv   from scripts 09 and 10
+
+Outputs:
+  outputs/metrics.csv                     metrics with intervals per run, task, split, level and unit
+  outputs/differences.csv                 paired differences with intervals
+
+Usage:
+  python scripts/11_evaluate.py
+"""
+
+from __future__ import annotations
 
 import itertools
 
@@ -13,14 +31,14 @@ from facade.model.train import prediction_path
 def main():
     cfg = load_config()
     ev, t, e, ft = cfg["evaluate"], cfg["train"], cfg["embeddings"], cfg["finetune"]
-    id_col = cfg["sefrak"]["building_id_field"]
+    building = cfg["sefrak"]["building_id_field"]
     processed, outputs = cfg.path("processed"), cfg.path("outputs")
     kw = dict(n_boot=ev["n_boot"], seed=ev["seed"], ci=ev["ci"])
     runs = [run_name(r) for r in e["runs"]] + [finetune_run_name(ft["arch"], ft["crop"])]
 
     def load(run, task, split, level):
         path = prediction_path(processed, run, task, split, level)
-        return pd.read_csv(path, dtype={id_col: str, "image_id": str}) if path.exists() else None
+        return pd.read_csv(path, dtype={building: str, "image_id": str}) if path.exists() else None
 
     rows, preds = [], {}
     for run, task, split in itertools.product(runs, t["tasks"], t["splits"]):
@@ -32,18 +50,18 @@ def main():
         classes = sorted(b["true"].unique())
         base = {"run": run, "main": run == e["main"], "task": task, "split": split}
         rows.append({**base, "level": "buildings", "unit": "building",
-                     **evaluate(b["true"], b["pred"], classes, b[id_col], **kw)})
+                     **evaluate(b["true"], b["pred"], classes, b[building], **kw)})
         rows.append({**base, "level": "buildings", "unit": "cell",
                      **evaluate(b["true"], b["pred"], classes, b["cell"], **kw)})
         rows.append({**base, "level": "images", "unit": "building",
-                     **evaluate(i["true"], i["pred"], classes, i[id_col], **kw)})
+                     **evaluate(i["true"], i["pred"], classes, i[building], **kw)})
 
     for task in t["tasks"]:
         b = next(v for k, v in preds.items() if k[1] == task)
         rows.append({"run": "majority", "main": False, "task": task, "split": "any",
                      "level": "buildings", "unit": "building",
                      **evaluate(b["true"], majority_predictions(b["true"]),
-                                sorted(b["true"].unique()), b[id_col], **kw)})
+                                sorted(b["true"].unique()), b[building], **kw)})
 
     diffs = []
 
@@ -52,9 +70,9 @@ def main():
         if a is None or b is None:
             return
         classes = sorted(a["true"].unique())
-        for unit, col in (("building", id_col), ("cell", "cell")):
+        for unit, col in (("building", building), ("cell", "cell")):
             diffs.append({"comparison": name, "a": "/".join(ka), "b": "/".join(kb), "task": ka[1],
-                          "unit": unit, **paired_difference(a, b, id_col, classes, col, **kw)})
+                          "unit": unit, **paired_difference(a, b, building, classes, col, **kw)})
 
     for run, task in itertools.product(runs, t["tasks"]):
         compare("random - spatial", (run, task, "random"), (run, task, "spatial"))
