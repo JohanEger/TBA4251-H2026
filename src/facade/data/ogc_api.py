@@ -8,7 +8,6 @@ The standard defines:
 from __future__ import annotations
 
 import json
-from os import path
 from pathlib import Path
 
 import requests

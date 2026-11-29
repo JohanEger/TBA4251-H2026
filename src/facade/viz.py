@@ -8,6 +8,9 @@ from matplotlib.patches import Rectangle
 
 # Categorical colours (validated for colour-vision deficiency, all pairs, max 3 slots).
 # Order is fixed: the same class always gets the same colour in every figure.
+# Keys are the Norwegian class names used in the labelled data, so the class column
+# passed to the plotting functions must use these exact strings; other values are
+# drawn as OTHER_LABEL.
 CLASS_COLORS: dict[str, str] = {
     "Tre": "#2a78d6",
     "Puss/sement": "#eb6834",
@@ -72,6 +75,7 @@ def add_scalebar(ax, length_m: float, label: str, loc=(0.05, 0.05)) -> None:
 
 
 def add_north_arrow(ax, xy=(0.95, 0.93)) -> None:
+    """North arrow with its tip at `xy` (axes fraction) and an "N" just below it."""
     ax.annotate("N", xy=xy, xytext=(xy[0], xy[1] - 0.08), xycoords="axes fraction",
                 ha="center", va="center", fontsize=8, fontweight="bold",
                 arrowprops=dict(arrowstyle="-|>", color="black", lw=1))
@@ -87,6 +91,7 @@ def mark_extent(ax, xlim, ylim, label: str | None = None) -> None:
 
 
 def panel_label(ax, label: str) -> None:
+    """Bold panel letter (e.g. "a") in the top-left corner, on a white box."""
     ax.text(0.02, 0.98, label, transform=ax.transAxes, ha="left", va="top",
             fontsize=10, fontweight="bold",
             bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.9), zorder=7)

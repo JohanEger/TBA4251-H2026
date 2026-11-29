@@ -1,8 +1,7 @@
 import pandas as pd
 import pytest
 
-from facade.evaluate.label_check import (clear, disagreement, draw_sample, load_check,
-                                         parse_material, record, wilson)
+from facade.evaluate.label_check import clear, disagreement, draw_sample, load_check, parse_material, record, wilson
 
 
 def buildings():

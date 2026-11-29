@@ -4,10 +4,9 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("torchvision")
 
-from PIL import Image  
+from PIL import Image  # noqa: E402  (after importorskip)
 
-from facade.model.finetune import (build_finetune_model, cross_validate_finetune,  
-                                   make_transforms)
+from facade.model.finetune import build_finetune_model, cross_validate_finetune, make_transforms  # noqa: E402
 
 
 def tiny_model(n_classes=2):

@@ -1,8 +1,15 @@
 import pandas as pd
 import pytest
 
-from facade.imagery.review import (agreement, append_rows, load_review, page_rows,
-                                   parse_rejects, remove_rows, review_queue)
+from facade.imagery.review import (
+    agreement,
+    append_rows,
+    load_review,
+    page_rows,
+    parse_rejects,
+    remove_rows,
+    review_queue,
+)
 
 
 @pytest.mark.parametrize("text, expected", [

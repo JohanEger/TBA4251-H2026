@@ -4,7 +4,13 @@ import pytest
 import requests
 from PIL import Image
 
-from facade.imagery.orientation import apply_orientation, fetch_orientations, open_upright, dataset_image_path, load_dataset_image
+from facade.imagery.orientation import (
+    apply_orientation,
+    dataset_image_path,
+    fetch_orientations,
+    load_dataset_image,
+    open_upright,
+)
 
 
 def marker_image():

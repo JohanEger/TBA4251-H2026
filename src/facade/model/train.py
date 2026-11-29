@@ -11,6 +11,7 @@ from sklearn.metrics import f1_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+
 def image_features(emb: dict, flip_mean: bool = True) -> np.ndarray:
     """Feature matrix, the mean of the image and its mirror if both are available."""
     if flip_mean and emb.get("features_flip") is not None:

@@ -2,10 +2,11 @@ import pytest
 
 from facade.config import PROJECT_ROOT, get_secret, load_config
 
+
 def test_paths_resolve_from_project_root(tmp_path, monkeypatch):
     # Run the test in a temporary directory to ensure that paths are resolved from the project root
-    monkeypatch.chdir(tmp_path) 
-    cfg = load_config()     
+    monkeypatch.chdir(tmp_path)
+    cfg = load_config()
     assert cfg.path("sefrak") == PROJECT_ROOT /  "data" / "raw" / "sefrak.geojson"
     assert cfg.path("aoi").is_absolute()
 

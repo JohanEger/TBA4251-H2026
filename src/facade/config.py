@@ -1,7 +1,7 @@
 """Load configuration and secrets.
 
-Configuration lives in config/config.yaml and secrets in .env file (git-ignored). 
-Paths from config is relative to the project root, so scripts work regardless of where they're executed.
+Configuration lives in config/config.yaml and secrets in a .env file (git-ignored).
+Paths in the config are relative to the project root, so scripts work regardless of where they're executed.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ class Config:
 
     def path(self, key: str) -> Path:
         """Absolute path for an entry in the config file."""
-        try: 
+        try:
             return PROJECT_ROOT / self.raw["paths"][key]
         except KeyError:
             raise KeyError(f"No path named '{key}' under 'paths:' in config.yaml") from None

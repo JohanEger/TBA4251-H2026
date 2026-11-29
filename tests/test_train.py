@@ -57,7 +57,7 @@ def test_test_fold_never_used_in_training(monkeypatch):
     def spy(X_, y_, g_, C, max_iter):
         seen.append(set(X_[:, 0].astype(int)))
         return real_fit(X_, y_, g_, C, max_iter)
-    
+
     monkeypatch.setattr(train, "fit", spy)
     Cs = [0.01, 1]
     train.cross_validate(X, y, groups, folds, Cs, max_iter=2000)

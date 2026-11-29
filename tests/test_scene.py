@@ -2,8 +2,7 @@ import numpy as np
 import pytest
 
 from facade.config import load_config
-from facade.imagery.scene import (category_indices, clean_state_dict, decide,
-                                  read_categories, summarise)
+from facade.imagery.scene import category_indices, clean_state_dict, decide, read_categories, summarise
 
 
 def test_read_categories_orders_by_index(tmp_path):

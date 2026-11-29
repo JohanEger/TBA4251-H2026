@@ -3,7 +3,7 @@
 The study area is defined once, as a polygon in GeoJSON format (config/aoi_trondheim.geojson).
 Everything else is derived from it:
     - the bounding box used for API queries.
-    -clipping, so fearures outside the AOI are removed from the data.
+    - clipping, so features outside the AOI are removed from the data.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from pathlib import Path
 
 import geopandas as gpd
 from shapely.geometry.base import BaseGeometry
+
 
 def load_aoi(aoi_path: Path | str) -> BaseGeometry:
     """AOI as a single (multi)polygon in WGS84. Multiple features are merged."""

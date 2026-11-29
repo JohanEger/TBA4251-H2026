@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+
 def linear_weights(pipeline) -> tuple[np.ndarray, float]:
     """Weights and bias of the decision function on raw (unstandardised) features, for a
     binary pipeline of StandardScaler and LogisticRegression. Positive means classes_[1]."""
