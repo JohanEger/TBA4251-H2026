@@ -1,5 +1,4 @@
 import pandas as pd
-import pytest
 
 from facade.evaluate.errors import (
     add_image_metadata,
@@ -9,7 +8,6 @@ from facade.evaluate.errors import (
     label_check_table,
     prob_of_pred,
     to_binary,
-    wilson,
 )
 
 B = "bygningsnummer"
@@ -18,12 +16,6 @@ B = "bygningsnummer"
 def test_to_binary():
     out = to_binary(pd.Series(["timber", "render", "masonry", "cannot_tell"]))
     assert out.tolist()[:3] == ["timber", "non-timber", "non-timber"] and pd.isna(out.iloc[3])
-
-
-def test_wilson():
-    lo, hi = wilson([0, 5], [10, 10])
-    assert lo[0] == pytest.approx(0) and 0 < hi[0] < 0.35
-    assert lo[1] < 0.5 < hi[1] and lo[1] == pytest.approx(1 - hi[1])
 
 
 def test_error_rates():

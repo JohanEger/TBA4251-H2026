@@ -89,6 +89,15 @@ def paired_difference(a: pd.DataFrame, b: pd.DataFrame, key: str, classes, units
     return {"difference": float(point), "low": low, "high": high,
             "share_above_zero": float((diff > 0).mean()), "n": len(m)}
 
+def wilson(k, n, z: float = 1.96) -> tuple[np.ndarray, np.ndarray]:
+    """Wilson score interval for a proportion k / n. Missing (NaN) where n is 0."""
+    k, n = np.asarray(k, dtype=float), np.asarray(n, dtype=float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        p = k / n
+        centre = (p + z**2 / (2 * n)) / (1 + z**2 / n)
+        half = z * np.sqrt(p * (1 - p) / n + z**2 / (4 * n**2)) / (1 + z**2 / n)
+    return centre - half, centre + half
+
 def majority_predictions(true) -> np.ndarray:
     """The most common label for every row."""
     values, counts = np.unique(np.asarray(true), return_counts=True)

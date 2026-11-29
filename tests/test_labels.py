@@ -3,7 +3,15 @@ import pytest
 from shapely.geometry import Point
 
 from facade.config import load_config
-from facade.data.labels import LabelMapper, add_labels, build_lookup, one_record_per_building, parse_code
+from facade.data.labels import (
+    BINARY,
+    CLASSES,
+    LabelMapper,
+    add_labels,
+    build_lookup,
+    one_record_per_building,
+    parse_code,
+)
 
 LABELS = {
     "fasade": {
@@ -99,3 +107,9 @@ def test_project_config_is_valid():
 ])
 def test_project_config_matches_decisions(facade, wall, expected):
     assert real_mapper().assign(facade, wall) == expected
+
+
+def test_classes_match_config_and_binary_mapping():
+    assert set(CLASSES) == set(load_config()["labels"]["fasade"])
+    assert list(BINARY) == CLASSES
+    assert BINARY["timber"] == "timber" and {BINARY[c] for c in CLASSES if c != "timber"} == {"non-timber"}

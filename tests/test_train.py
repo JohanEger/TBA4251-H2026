@@ -102,3 +102,8 @@ def test_project_config_has_finetune_settings():
     assert set(ft["splits"]) <= set(cfg["train"]["splits"])
     assert ft["epochs"] >= 1 and ft["trainable_blocks"] >= 1
     assert 0 < ft["scale"][0] <= ft["scale"][1] <= 1
+
+
+def test_prediction_path(tmp_path):
+    path = train.prediction_path(tmp_path, "efficientnet_b0_224", "binary", "spatial", "buildings")
+    assert path == tmp_path / "predictions_efficientnet_b0_224_binary_spatial_buildings.csv"

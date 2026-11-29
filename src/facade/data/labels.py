@@ -16,6 +16,9 @@ from typing import Any
 import geopandas as gpd
 import pandas as pd
 
+CLASSES = ["timber", "render", "masonry"]
+BINARY = {"timber": "timber", "render": "non-timber", "masonry": "non-timber"}  # D18
+
 _CODE_RE = re.compile(r"^\s*(\d{2})\b")
 
 def parse_code(value: Any) -> int | None:

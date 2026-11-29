@@ -12,6 +12,7 @@ from facade.evaluate.metrics import (
     majority_predictions,
     paired_difference,
     scores,
+    wilson,
 )
 
 CLASSES = ["masonry", "render", "timber"]
@@ -88,3 +89,15 @@ def test_project_config_has_evaluate_settings():
     ev = load_config()["evaluate"]
     assert ev["n_boot"] >= 1000 and 0 < ev["ci"] < 1
     assert all(len(pair) == 2 for pair in ev["comparisons"])
+
+
+def test_wilson():
+    lo, hi = wilson([0, 5], [10, 10])
+    assert lo[0] == pytest.approx(0) and 0 < hi[0] < 0.35
+    assert lo[1] < 0.5 < hi[1] and lo[1] == pytest.approx(1 - hi[1])
+
+
+def test_wilson_known_values():
+    lo, hi = wilson(5, 50)
+    assert lo == pytest.approx(0.0435, abs=1e-3) and hi == pytest.approx(0.2136, abs=1e-3)
+    assert all(np.isnan(wilson(0, 0)))

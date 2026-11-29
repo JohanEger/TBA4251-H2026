@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import geopandas as gpd
-import numpy as np
 import pandas as pd
 
-CLASSES = ["timber", "render", "masonry"]
+from facade.config import building_id_field
+from facade.data.labels import BINARY, CLASSES
+
 
 def as_id(s: pd.Series) -> pd.Series:
     """IDs as strings, without a trailing .0 if they were read as numbers."""
@@ -16,9 +17,11 @@ def as_id(s: pd.Series) -> pd.Series:
 
 
 def build_dataset(images: pd.DataFrame, buildings: gpd.GeoDataFrame, upside_down,
-                  crs: str, building: str = "bygningsnummer") -> pd.DataFrame:
+                  crs: str, building: str | None = None) -> pd.DataFrame:
     """Kept images with label, binary label (D18), upside-down flag and building
-    coordinates in `crs` (polygons reduced to their centroid)."""
+    coordinates in `crs` (polygons reduced to their centroid). `building` defaults to
+    the building ID column in config.yaml."""
+    building = building or building_id_field()
     img = pd.DataFrame({"image_id": as_id(images["image_id"]),
                         building: as_id(images[building]),
                         "label": images["label"].values})
@@ -41,6 +44,6 @@ def build_dataset(images: pd.DataFrame, buildings: gpd.GeoDataFrame, upside_down
         examples = ds.loc[missing, building].unique()[:5].tolist()
         raise ValueError(f"{missing.sum()} images have no building coordinates, e.g. {examples}")
 
-    ds["binary"] = np.where(ds["label"].eq("timber"), "timber", "non-timber")
+    ds["binary"] = ds["label"].map(BINARY)
     ds["upside_down"] = ds["image_id"].isin({str(i) for i in upside_down})
     return ds[["image_id", building, "label", "binary", "upside_down", "x", "y"]]

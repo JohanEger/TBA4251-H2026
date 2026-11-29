@@ -7,7 +7,7 @@ from sklearn.metrics import f1_score
 
 from facade.config import load_config
 from facade.model.embeddings import load_embeddings, run_name
-from facade.model.train import cross_validate, image_features, prediction_tables
+from facade.model.train import cross_validate, image_features, prediction_path, prediction_tables
 
 
 def main():
@@ -30,9 +30,8 @@ def main():
                 proba, classes, chosen = cross_validate(X, y, groups, ds[fold_col].to_numpy(),
                                                         t["C"], t["max_iter"])
                 images, buildings = prediction_tables(ds, id_col, target, fold_col, proba, classes, chosen)
-                stem = f"predictions_{name}_{task}_{split}"
-                images.to_csv(processed / f"{stem}_images.csv", index=False)
-                buildings.to_csv(processed / f"{stem}_buildings.csv", index=False)
+                images.to_csv(prediction_path(processed, name, task, split, "images"), index=False)
+                buildings.to_csv(prediction_path(processed, name, task, split, "buildings"), index=False)
                 rows.append({"run": name, "arch": run["arch"], "crop": run["crop"],
                              "main": name == e["main"], "task": task, "split": split,
                              "features": X.shape[1],

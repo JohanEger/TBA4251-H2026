@@ -1,6 +1,6 @@
 import pytest
 
-from facade.config import PROJECT_ROOT, get_secret, load_config
+from facade.config import PROJECT_ROOT, building_id_field, get_secret, load_config
 
 
 def test_paths_resolve_from_project_root(tmp_path, monkeypatch):
@@ -24,3 +24,7 @@ def test_missing_secret_explains_fix(monkeypatch):
     monkeypatch.delenv("FACADE_TEST_MISSING", raising=False)
     with pytest.raises(RuntimeError, match=r"\.env\.example"):
         get_secret("FACADE_TEST_MISSING")
+
+
+def test_building_id_field_from_config():
+    assert building_id_field() == load_config()["sefrak"]["building_id_field"]

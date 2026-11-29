@@ -43,6 +43,10 @@ def load_config(config_path: Path | str = DEFAULT_CONFIG) -> Config:
     with open(config_path, encoding="utf-8") as f:
         return Config(yaml.safe_load(f))
 
+def building_id_field() -> str:
+    """Name of the building ID column, from `sefrak.building_id_field` in config.yaml."""
+    return load_config()["sefrak"]["building_id_field"]
+
 def get_secret(name: str) -> str:
     """Read a secret from .env or the environment, failing clearly if it is missing."""
     load_dotenv(dotenv_path=PROJECT_ROOT / ".env")
