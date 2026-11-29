@@ -15,6 +15,8 @@ Usage:
   python scripts/08_extract_embeddings.py
 """
 
+from __future__ import annotations
+
 import time
 
 import pandas as pd

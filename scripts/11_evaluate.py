@@ -16,6 +16,8 @@ Usage:
   python scripts/11_evaluate.py
 """
 
+from __future__ import annotations
+
 import itertools
 
 import pandas as pd

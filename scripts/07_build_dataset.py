@@ -17,6 +17,8 @@ Usage:
   python scripts/07_build_dataset.py
 """
 
+from __future__ import annotations
+
 import geopandas as gpd
 import pandas as pd
 

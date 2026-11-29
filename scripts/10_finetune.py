@@ -19,6 +19,8 @@ Usage:
   python scripts/10_finetune.py --folds 0          # only these test folds, to time a run; nothing is saved
 """
 
+from __future__ import annotations
+
 import argparse
 import time
 

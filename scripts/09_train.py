@@ -16,6 +16,8 @@ Usage:
   python scripts/09_train.py
 """
 
+from __future__ import annotations
+
 import time
 
 import pandas as pd
