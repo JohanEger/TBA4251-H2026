@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from facade.config import building_id_field
 from facade.evaluate.metrics import wilson
 
 MATERIALS = {"t": "timber", "r": "render", "m": "masonry", "o": "other", "c": "cannot_tell"}
@@ -21,8 +22,10 @@ COLUMNS = ["bygningsnummer", "label", "visible", "note", "reviewed_at"]
 
 
 def draw_sample(buildings: pd.DataFrame, n_per_class: dict, seed: int,
-                building: str = "bygningsnummer") -> pd.DataFrame:
-    """Stratified random sample of buildings. Classes with fewer buildings are taken whole."""
+                building: str | None = None) -> pd.DataFrame:
+    """Stratified random sample of buildings. Classes with fewer buildings are taken whole.
+    `building` defaults to the building ID column in config.yaml."""
+    building = building or building_id_field()
     parts = []
     for label, n in n_per_class.items():
         pool = buildings[buildings["label"] == label].drop_duplicates(building)

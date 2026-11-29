@@ -5,6 +5,7 @@ from __future__ import annotations
 import geopandas as gpd
 import pandas as pd
 
+from facade.config import building_id_field
 from facade.data.labels import BINARY, CLASSES
 
 
@@ -16,9 +17,11 @@ def as_id(s: pd.Series) -> pd.Series:
 
 
 def build_dataset(images: pd.DataFrame, buildings: gpd.GeoDataFrame, upside_down,
-                  crs: str, building: str = "bygningsnummer") -> pd.DataFrame:
+                  crs: str, building: str | None = None) -> pd.DataFrame:
     """Kept images with label, binary label (D18), upside-down flag and building
-    coordinates in `crs` (polygons reduced to their centroid)."""
+    coordinates in `crs` (polygons reduced to their centroid). `building` defaults to
+    the building ID column in config.yaml."""
+    building = building or building_id_field()
     img = pd.DataFrame({"image_id": as_id(images["image_id"]),
                         building: as_id(images[building]),
                         "label": images["label"].values})

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from facade.config import building_id_field
 from facade.data.labels import CLASSES
 
 
@@ -20,12 +21,14 @@ def step_counts(df: pd.DataFrame, building: str, has_images: bool) -> dict:
     return row
 
 
-def attrition_table(steps: dict[str, pd.DataFrame], building: str = "bygningsnummer") -> pd.DataFrame:
+def attrition_table(steps: dict[str, pd.DataFrame], building: str | None = None) -> pd.DataFrame:
     """One row per step, in the given order, with buildings and images per class.
 
     Each frame needs `building` and `label`, and `image_id` if images are counted.
-    The share of the first step's buildings left is added per class.
+    The share of the first step's buildings left is added per class. `building` defaults
+    to the building ID column in config.yaml.
     """
+    building = building or building_id_field()
     rows = {name: step_counts(df, building, "image_id" in df.columns) for name, df in steps.items()}
     out = pd.DataFrame(rows).T
     first = out.iloc[0]
@@ -38,8 +41,10 @@ def attrition_table(steps: dict[str, pd.DataFrame], building: str = "bygningsnum
     return out[order]
 
 
-def last_step(steps: dict[str, pd.DataFrame], building: str = "bygningsnummer") -> pd.Series:
-    """The last step each building of the first step reaches (for mapping where buildings are lost)."""
+def last_step(steps: dict[str, pd.DataFrame], building: str | None = None) -> pd.Series:
+    """The last step each building of the first step reaches (for mapping where buildings are lost).
+    `building` defaults to the building ID column in config.yaml."""
+    building = building or building_id_field()
     names = list(steps)
     ids = steps[names[0]][building].astype(str).drop_duplicates()
     reached = pd.Series(names[0], index=ids.values)
