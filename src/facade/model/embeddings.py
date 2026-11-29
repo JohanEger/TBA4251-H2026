@@ -15,6 +15,10 @@ def run_name(run: dict) -> str:
     """Name of an embedding run, e.g. efficientnet_b0_224."""
     return f"{run['arch']}_{run['crop']}"
 
+def finetune_run_name(arch: str, crop: int) -> str:
+    """Name of a fine-tuning run, e.g. ft_efficientnet_b0_224."""
+    return f"ft_{arch}_{crop}"
+
 def preprocessing(arch: str, weights: str = "IMAGENET1K_V1", crop: int | None = None) -> dict:
     """Preprocessing of the torchvision weights, optionally with another crop size.
 

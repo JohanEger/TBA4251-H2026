@@ -6,7 +6,7 @@ import pandas as pd
 
 from facade.config import load_config
 from facade.evaluate.metrics import evaluate, majority_predictions, paired_difference
-from facade.model.embeddings import run_name
+from facade.model.embeddings import finetune_run_name, run_name
 from facade.model.train import prediction_path
 
 
@@ -16,7 +16,7 @@ def main():
     id_col = cfg["sefrak"]["building_id_field"]
     processed, outputs = cfg.path("processed"), cfg.path("outputs")
     kw = dict(n_boot=ev["n_boot"], seed=ev["seed"], ci=ev["ci"])
-    runs = [run_name(r) for r in e["runs"]] + [f"ft_{ft['arch']}_{ft['crop']}"]
+    runs = [run_name(r) for r in e["runs"]] + [finetune_run_name(ft["arch"], ft["crop"])]
 
     def load(run, task, split, level):
         path = prediction_path(processed, run, task, split, level)

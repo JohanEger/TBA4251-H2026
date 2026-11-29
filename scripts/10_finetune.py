@@ -11,7 +11,7 @@ from sklearn.metrics import f1_score
 
 from facade.config import load_config
 from facade.imagery.orientation import load_dataset_image
-from facade.model.embeddings import preprocessing
+from facade.model.embeddings import finetune_run_name, preprocessing
 from facade.model.finetune import build_finetune_model, cross_validate_finetune, make_transforms, preload
 from facade.model.train import prediction_path, prediction_tables
 
@@ -39,7 +39,7 @@ def main():
     pair = make_transforms(prep["resize"], prep["crop"], prep["mean"], prep["std"],
                            prep["interpolation"], ft["scale"], ft["jitter"])
 
-    run = f"ft_{ft['arch']}_{ft['crop']}"
+    run = finetune_run_name(ft["arch"], ft["crop"])
     task, target = ft["task"], cfg["train"]["tasks"][ft["task"]]
     y, groups = ds[target].to_numpy(), ds[id_col].to_numpy()
 
