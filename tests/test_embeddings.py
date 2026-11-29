@@ -3,7 +3,7 @@ import pytest
 from PIL import Image
 
 from facade.config import load_config
-from facade.model.embeddings import embedding_meta, load_embeddings, run_name, update_embeddings
+from facade.model.embeddings import embedding_meta, finetune_run_name, load_embeddings, run_name, update_embeddings
 
 META = {"arch": "fake"}
 VALUES = {"a": 10, "b": 20, "c": 30}
@@ -124,3 +124,7 @@ def test_backbone_returns_feature_vectors():
     embed = torch_embedder(model, make_transform(256, 224, [0.5] * 3, [0.5] * 3, "bicubic"))
     out = embed([Image.new("RGB", (1024, 768)), Image.new("RGB", (1024, 576))])
     assert out.shape == (2, 1280)
+
+
+def test_finetune_run_name():
+    assert finetune_run_name("efficientnet_b0", 224) == "ft_efficientnet_b0_224"

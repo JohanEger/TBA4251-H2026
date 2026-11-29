@@ -3,6 +3,7 @@ import pandas as pd
 import pytest
 from shapely.geometry import Point, box
 
+from facade.config import load_config
 from facade.data.dataset import build_dataset
 
 CRS = "EPSG:25832"
@@ -17,6 +18,11 @@ def buildings():
 
 def images(ids, blds, labels):
     return pd.DataFrame({"image_id": ids, B: blds, "label": labels})
+
+
+def test_build_dataset_building_column_defaults_to_config():
+    ds = build_dataset(images(["a"], ["1"], ["timber"]), buildings(), set(), CRS)
+    assert load_config()["sefrak"]["building_id_field"] in ds.columns
 
 
 def test_build_dataset_labels_flags_and_coordinates():
