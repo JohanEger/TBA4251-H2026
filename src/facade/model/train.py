@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Callable
 
 import numpy as np
@@ -96,6 +97,10 @@ def cross_validate(X, y, groups, folds, Cs, max_iter: int = 5000,
         if log:
             log(f"fold {f}: C = {C}")
     return proba, classes, chosen
+
+def prediction_path(processed: Path | str, run: str, task: str, split: str, level: str) -> Path:
+    """File with the out-of-fold predictions of a run, e.g. level "images" or "buildings"."""
+    return Path(processed) / f"predictions_{run}_{task}_{split}_{level}.csv"
 
 def prediction_tables(ds: pd.DataFrame, building: str, target: str, fold_col: str,
                       proba, classes, chosen: dict) -> tuple[pd.DataFrame, pd.DataFrame]:

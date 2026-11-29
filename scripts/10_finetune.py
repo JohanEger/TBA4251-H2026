@@ -13,7 +13,7 @@ from facade.config import load_config
 from facade.imagery.orientation import load_dataset_image
 from facade.model.embeddings import preprocessing
 from facade.model.finetune import build_finetune_model, cross_validate_finetune, make_transforms, preload
-from facade.model.train import prediction_tables
+from facade.model.train import prediction_path, prediction_tables
 
 
 def main():
@@ -62,9 +62,8 @@ def main():
               f"{f1_score(img['true'], img['pred'], average='macro'):.3f} images, "
               f"{time.perf_counter() - start:.0f} s")
         if args.folds is None:
-            stem = f"predictions_{run}_{task}_{split}"
-            img.to_csv(processed / f"{stem}_images.csv", index=False)
-            bld.to_csv(processed / f"{stem}_buildings.csv", index=False)
+            img.to_csv(prediction_path(processed, run, task, split, "images"), index=False)
+            bld.to_csv(prediction_path(processed, run, task, split, "buildings"), index=False)
 
     if args.folds is None:
         outputs.mkdir(parents=True, exist_ok=True)
