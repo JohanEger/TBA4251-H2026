@@ -34,7 +34,7 @@ The pipeline runs as numbered scripts, from fetching SEFRAK (`00_fetch_sefrak.py
 | [`docs/pipeline.md`](docs/pipeline.md) | Every script in order with what it writes, run times, manual judgements and notebooks |
 | [`docs/data.md`](docs/data.md) | Data sources, how to get them and their licences, FKB-Bygning and the Mapillary images |
 | [`docs/figures.md`](docs/figures.md) | Which notebook makes each figure in the report |
-| [`docs/decisions.md`](docs/decisions.md) | The methodological choices (D1–D25) with alternatives and reasons |
+| [`docs/decisions.md`](docs/decisions.md) | The methodological choices (D0–D25) with alternatives and reasons |
 | [`tests/README.md`](tests/README.md) | What each test file checks |
 
 ## Repository layout
