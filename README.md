@@ -20,7 +20,7 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS/Linux
 pip install -e ".[dev,ml]"      # ml = torch and torchvision, needed from script 05 on
 cp .env.example .env            # add MAPILLARY_TOKEN, never commit .env
-pytest                          # 230 tests, about 10 seconds
+pytest                          # 235 tests, about 10 seconds
 ```
 
 `requirements-lock.txt` lists the exact package versions used for the results. All settings are in `config/config.yaml`.
@@ -65,7 +65,7 @@ pytest
 pytest --cov=facade --cov-report=term-missing   # with coverage
 ```
 
-The tests cover 92% of the package and use no network access, no API tokens and no files in `data/`. Many compare against a known answer, such as bearings against geodesic azimuths and metrics against scikit-learn. They run on GitHub Actions for every pull request and every push to `main`, on Python 3.10 to 3.13.
+The tests cover 90% of the package and use no network access, no API tokens and no files in `data/`. Many compare against a known answer, such as bearings against geodesic azimuths and metrics against scikit-learn. They run on GitHub Actions for every pull request and every push to `main`, on Python 3.10 to 3.13.
 
 ## Licence
 
