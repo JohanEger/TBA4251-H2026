@@ -140,7 +140,7 @@ and the reason for the choice. Newest last.
 - **Related:** #21
 - **Decision:** A stratified sample of 100 buildings with at least one kept image (40 timber, 35 render, 25 masonry, seed 21) is judged blind, without the label. The main cladding of the walls is recorded. Mixed facades are judged by the main facade, usually the one facing the street, and noted as mixed. For buildings with a shopfront, the walls above it are judged. Rusticated render is render, exposed brick or stone with offset joints and colour variation is masonry, and plates such as fibre cement are other. Buildings where the images show several buildings with no clear main one are recorded as cannot tell. The judgements are stored in `annotations/label_check.csv`, with the first judgement kept for buildings that were judged again.
 - **Alternatives:** Showing the label and recording agree or disagree, which is faster but lets the label influence the judgement.
-- **Reason:** A blind judgement gives an honest estimate of how well the 1975–95 labels match today's facades (research question 3). The criteria were sharpened during the check, so the disagreements were judged again blind, mixed with an equal number of agreements, and both rates are reported.
+- **Reason:** A blind judgement gives an honest estimate of how well the 1975–95 labels match today's facades. The criteria were sharpened during the check, so the disagreements were judged again blind, mixed with an equal number of agreements, and both rates are reported.
 
 ## D18 Binary timber versus non-timber as the main model
 
