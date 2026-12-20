@@ -83,3 +83,16 @@ def fold_summary(ds: pd.DataFrame, building: str, fold_col: str) -> pd.DataFrame
     if fold_col == "fold_spatial" and "cell" in ds:
         out["cells"] = b.groupby(fold_col)["cell"].nunique()
     return out
+
+
+def nearest_training(b: pd.DataFrame, fold_col: str) -> tuple[np.ndarray, np.ndarray]:
+    """Row position of, and distance (m) to, the nearest building in another fold.
+
+    `b` has one row per building with metric `x`, `y`. Copying the label of that building
+    is a baseline that uses location only, since the other folds are the training data.
+    """
+    xy, fold = b[["x", "y"]].to_numpy(dtype=float), b[fold_col].to_numpy()
+    dist = np.hypot(*(xy[:, None] - xy[None]).transpose(2, 0, 1))
+    dist[fold[:, None] == fold[None]] = np.inf
+    nearest = dist.argmin(axis=1)
+    return nearest, dist[np.arange(len(b)), nearest]
