@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from facade.config import load_config
-from facade.evaluate.splits import add_folds, assign_to_folds, check_folds, fold_summary, grid_cells
+from facade.evaluate.splits import add_folds, assign_to_folds, check_folds, fold_summary, grid_cells, nearest_training
 
 B = "bygningsnummer"
 
@@ -81,3 +81,10 @@ def test_project_config_has_split_settings():
     s = load_config()["split"]
     assert s["method"] in ("spatial", "random")
     assert s["n_folds"] >= 2 and s["cell_size"] > 0 and s["min_non_timber"] >= 0
+
+
+def test_nearest_training_skips_own_fold():
+    b = pd.DataFrame({"x": [0, 1, 10, 13], "y": [0, 0, 0, 4], "fold": [0, 0, 1, 1]}, index=[7, 8, 9, 10])
+    nearest, distance = nearest_training(b, "fold")
+    assert nearest.tolist() == [2, 2, 1, 1]
+    assert distance == pytest.approx([10, 9, 9, np.hypot(12, 4)])

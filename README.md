@@ -20,7 +20,7 @@ python -m venv .venv
 # source .venv/bin/activate     # macOS/Linux
 pip install -e ".[dev,ml]"      # ml = torch and torchvision, needed from script 05 on
 cp .env.example .env            # add MAPILLARY_TOKEN, never commit .env
-pytest                          # 235 tests, about 10 seconds
+pytest                          # 236 tests, about 10 seconds
 ```
 
 `requirements-lock.txt` lists the exact package versions used for the results. All settings are in `config/config.yaml`.

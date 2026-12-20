@@ -1,6 +1,6 @@
 # Tests
 
-The 235 tests check the package in `src/facade/` and run in about 10 seconds with `pytest`. They follow four rules.
+The 236 tests check the package in `src/facade/` and run in about 10 seconds with `pytest`. They follow four rules.
 
 - **No network, tokens or data files.** API clients are tested with simulated responses, file handling with temporary folders, and models with synthetic data. The tests therefore run on GitHub Actions and on any machine without the project data.
 - **Known answers where possible.** Many tests compare against an independent result, such as a geodesic azimuth from pyproj, a metric from scikit-learn or a decision function from a fitted model, rather than only checking that code runs.
@@ -33,7 +33,7 @@ Coverage is 90% of the package (`pytest --cov=facade`). The uncovered lines are 
 | `test_attrition.py` | 3 | Counts and shares per step and class, the last step each building reaches |
 | **Dataset and folds (script 07)** | | |
 | `test_dataset.py` | 8 | Labels, binary labels, upside down flags and coordinates in the dataset, numeric and string IDs match, polygons reduced to centroids, invalid input is rejected, the building ID column defaults to the configuration |
-| `test_splits.py` | 8 | Grid cell IDs, **fold assignment balances non-timber and all buildings on a constructed example**, reproducible with a seed, no building or grid cell is split across folds, warnings for thin folds (D19) |
+| `test_splits.py` | 9 | Grid cell IDs, **fold assignment balances non-timber and all buildings on a constructed example**, reproducible with a seed, no building or grid cell is split across folds, warnings for thin folds (D19) |
 | **Models (scripts 08–10)** | | |
 | `test_embeddings.py` | 13 | A second run computes nothing, only new images are embedded, changed settings recompute everything, progress is saved before a failure, mirrored images, preprocessing taken from the weights, feature vectors of the right size, fine-tuning run names (D20, D22) |
 | `test_train.py` | 11 | Building weights give each class equal weight, mean probabilities per building, high scores on separable data, **no model is ever fitted on its test fold** (checked by recording the rows of every fit), prediction tables and their file names (D21) |
